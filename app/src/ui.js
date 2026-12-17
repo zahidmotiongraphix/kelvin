@@ -106,11 +106,11 @@ setInterval(() => { if (pane === 'report' && state && state.loggedIn) loadReport
 // ---------- login ----------
 function setLoginMode(create) {
   createMode = create;
-  $('login-title').textContent = create ? 'Create your password' : 'Welcome back';
+  $('login-title').textContent = create ? 'Create your account' : 'Welcome back';
   $('login-sub').textContent = create ? 'Use the work email your admin added.' : 'Log in with your work email.';
   $('login-btn').textContent = create ? 'Create account' : 'Log in';
   $('switch-text').textContent = create ? 'Already have a password?' : 'First time here?';
-  $('switch-link').textContent = create ? 'Log in' : 'Create your password';
+  $('switch-link').textContent = create ? 'Log in' : 'Create your account';
   $('password').autocomplete = create ? 'new-password' : 'current-password';
   $('login-note').textContent = '';
 }

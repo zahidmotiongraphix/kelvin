@@ -143,7 +143,7 @@ window.MG_CONFIG = { url: "https://xnzrtjwbtufxfymlmcgs.supabase.co", key: "sb_p
       <label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username">
       <label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password">
       <button class="btn" id="l-btn">Log in</button>
-      <p class="sub" style="margin:18px 0 0;text-align:center"><span id="l-swt">First time here?</span> <a class="link" id="l-sw">Create your password</a></p>
+      <p class="sub" style="margin:18px 0 0;text-align:center"><span id="l-swt">First time here?</span> <a class="link" id="l-sw">Create your account</a></p>
       <p class="sub" style="margin:6px 0 0;text-align:center"><a class="link" id="l-reset">Change workspace</a></p>
     </div>
     <div class="msg" id="a-msg"></div>
@@ -252,11 +252,11 @@ $('cfg-save').onclick = () => {
 $('l-reset').onclick = () => { store.del('mg_url'); store.del('mg_key'); msg(''); showAuth('setup'); };
 $('l-sw').onclick = () => {
   createMode = !createMode;
-  $('l-title').textContent = createMode ? 'Create your password' : 'Welcome back';
+  $('l-title').textContent = createMode ? 'Create your account' : 'Welcome back';
   $('l-btn').textContent = createMode ? 'Create account' : 'Log in';
   $('l-sub').textContent = createMode ? 'Use the email that was added to the team list.' : 'Log in with your work email.';
   $('l-swt').textContent = createMode ? 'Already have a password?' : 'First time here?';
-  $('l-sw').textContent = createMode ? 'Log in' : 'Create your password';
+  $('l-sw').textContent = createMode ? 'Log in' : 'Create your account';
   $('l-pass').autocomplete = createMode ? 'new-password' : 'current-password'; msg('');
 };
 async function doLogin() {
@@ -544,7 +544,7 @@ async function viewTeam() {
   const toggle = async (p) => { check(await sb.from('profiles').update({ active: !p.active }).eq('id', p.id)); render(); };
   return el('div', {}, head('Team'),
     el('div', { class: 'stack' }, card('Add an employee', el('div', {}, el('div', { class: 'form' }, nameIn, emailIn, roleIn, el('button', { class: 'btn', text: 'Add', onclick: add })), note,
-      el('div', { class: 'help', text: 'Then send them the Kelvin app. They open it, click "Create your password", and use this same email. Only emails on this list can create an account.' })))),
+      el('div', { class: 'help', text: 'Then send them the Kelvin app. They open it, click "Create your account", and use this same email. Only emails on this list can create an account.' })))),
     pending.length ? el('div', { class: 'stack' }, card('Added, not joined yet', el('table', {}, el('tbody', {}, pending.map((i) => el('tr', {}, el('td', { text: i.full_name }), el('td', { class: 'muted', text: i.email }), el('td', { text: i.role }),
       el('td', { class: 'num' }, el('button', { class: 'btn danger sm', text: 'Remove', onclick: async () => { check(await sb.from('invites').delete().eq('email', i.email)); render(); } })))))), { flush: true })) : null,
     card('Team members', el('table', {}, el('thead', {}, el('tr', {}, ...['Name', 'Role', 'Tracking'].map((t) => el('th', { text: t })), el('th', {}))),
