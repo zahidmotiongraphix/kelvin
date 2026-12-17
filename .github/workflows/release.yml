@@ -24,29 +24,7 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
       - run: npm ci
-      - run: npx electron-builder --win --x64 --publish never
-      - name: Upload update files to Supabase storage
-        shell: bash
+      # Builds Kelvin-Setup.exe and publishes it as a GitHub release. Installed apps update from there.
+      - run: npx electron-builder --win --x64 --publish always
         env:
-          SUPABASE_URL: https://xnzrtjwbtufxfymlmcgs.supabase.co
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: |
-          if [ -z "$SUPABASE_SERVICE_KEY" ]; then echo "Add the SUPABASE_SERVICE_KEY secret in the repository settings."; exit 1; fi
-          cd dist
-          # installer and blockmap first, latest.yml last, so apps never see a version whose files are missing
-          for f in Kelvin-Setup-*.exe Kelvin-Setup-*.exe.blockmap latest.yml; do
-            echo "Uploading $f"
-            curl --fail-with-body -sS -X POST "$SUPABASE_URL/storage/v1/object/releases/win/$f" \
-              -H "Authorization: Bearer $SUPABASE_SERVICE_KEY" -H "apikey: $SUPABASE_SERVICE_KEY" \
-              -H "x-upsert: true" -H "Cache-Control: no-cache" -H "Content-Type: application/octet-stream" \
-              --data-binary "@$f"
-            echo
-          done
-          cp Kelvin-Setup-*.exe Kelvin-Setup.exe
-          curl --fail-with-body -sS -X POST "$SUPABASE_URL/storage/v1/object/releases/win/Kelvin-Setup.exe" \
-            -H "Authorization: Bearer $SUPABASE_SERVICE_KEY" -H "apikey: $SUPABASE_SERVICE_KEY" \
-            -H "x-upsert: true" -H "Content-Type: application/octet-stream" --data-binary "@Kelvin-Setup.exe"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Kelvin-Setup
-          path: app/dist/Kelvin-Setup-*.exe
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

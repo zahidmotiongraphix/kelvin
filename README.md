@@ -10,6 +10,6 @@ Time tracking for the Motion Graphix team.
 
 1. Change the code and raise `version` in `app/package.json`.
 2. Push to `main`. The build starts when `app/package.json` changes.
-3. GitHub builds the installer and uploads it to Supabase storage. Every installed app updates within a few hours.
+3. GitHub builds the installer and publishes it as a release. Every installed app updates within a few hours.
 
-The repository needs one secret, `SUPABASE_SERVICE_KEY`, under Settings > Secrets and variables > Actions.
+Download the latest installer: https://github.com/zahidmotiongraphix/kelvin/releases/latest/download/Kelvin-Setup.exe

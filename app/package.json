@@ -32,7 +32,7 @@
       "createDesktopShortcut": true,
       "shortcutName": "Kelvin"
     },
-    "artifactName": "Kelvin-Setup-${version}.${ext}",
+    "artifactName": "Kelvin-Setup.${ext}",
     "extraResources": [
       "config.json"
     ],
@@ -41,12 +41,18 @@
     ],
     "publish": [
       {
-        "provider": "generic",
-        "url": "https://xnzrtjwbtufxfymlmcgs.supabase.co/storage/v1/object/public/releases/win"
+        "provider": "github",
+        "owner": "zahidmotiongraphix",
+        "repo": "kelvin",
+        "releaseType": "release"
       }
     ]
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zahidmotiongraphix/kelvin.git"
   }
 }
