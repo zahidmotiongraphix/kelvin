@@ -28,6 +28,7 @@ const st = {
   idleSec: 0,
   earlierActiveSec: 0,  // from earlier sessions today
   earlierTrackedSec: 0, // active + idle from earlier sessions today
+  earlierShiftSec: 0,   // active + idle since the last clock in (the big timer); zero after clock out
   dayState: 'out',      // 'out' (not clocked in), 'working', 'paused'
   lastSessionId: null,
   idleStreak: 0,
@@ -94,6 +95,7 @@ function publicState() {
     idleSec: Math.round(st.idleSec),
     todayActiveSec: Math.round(st.earlierActiveSec + st.activeSec),
     todayTrackedSec: Math.round(st.earlierTrackedSec + st.activeSec + st.idleSec),
+    shiftSec: Math.round(st.earlierShiftSec + st.activeSec + st.idleSec),
     dayState: st.tracking ? 'working' : st.dayState,
     isIdle: st.tracking && isIdleNow(),
     intervalMin: settings.screenshot_interval_min,
@@ -126,6 +128,10 @@ async function loadSettings() {
     if (rows && rows[0]) settings = rows[0];
   } catch (_) {}
 }
+function fmtHm(sec) {
+  const m = Math.floor(sec / 60);
+  return Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm';
+}
 function localMidnight(daysAgo) {
   const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (daysAgo || 0));
   return d;
@@ -141,6 +147,10 @@ async function loadToday() {
       const last = earlier[earlier.length - 1];
       st.lastSessionId = last ? last.id : null;
       st.dayState = last && last.end_reason !== 'clock_out' ? 'paused' : 'out';
+      // the current shift is everything after the last clock out
+      let shift = 0;
+      for (const r of earlier) { if (r.end_reason === 'clock_out') shift = 0; else shift += (r.active_seconds || 0) + (r.idle_seconds || 0); }
+      st.earlierShiftSec = shift;
     }
   } catch (_) {}
 }
@@ -339,6 +349,7 @@ async function stopTracking(skipSync, reason) {
   }
   st.earlierActiveSec += st.activeSec;
   st.earlierTrackedSec += st.activeSec + st.idleSec;
+  st.earlierShiftSec = reason === 'clock_out' ? 0 : st.earlierShiftSec + st.activeSec + st.idleSec;
   st.activeSec = 0; st.idleSec = 0;
   st.lastSessionId = st.session ? st.session.id : st.lastSessionId;
   st.session = null;
@@ -580,8 +591,9 @@ ipcMain.handle('clockout', async () => {
     else if (st.lastSessionId) {
       await api.rest('PATCH', 'work_sessions?id=eq.' + st.lastSessionId, { end_reason: 'clock_out' }, 'return=minimal');
       st.dayState = 'out';
+      st.earlierShiftSec = 0;
     }
-    st.message = 'Clocked out. See you next shift.';
+    st.message = 'Clocked out. Total today: ' + fmtHm(st.earlierTrackedSec) + '.';
     push();
     return { ok: true };
   } catch (e) { return { ok: false, error: 'Could not clock out. Check your internet and try again.' }; }

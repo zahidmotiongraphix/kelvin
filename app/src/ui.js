@@ -31,7 +31,7 @@ function render() {
   if (!s.configured) return show('v-setup');
   if (!s.loggedIn) return show('v-login');
   show('v-main');
-  $('hello').textContent = (s.name ? 'Hi, ' + s.name.split(' ')[0] : s.email) + '. Worked today';
+  $('hello').textContent = (s.name ? 'Hi, ' + s.name.split(' ')[0] : s.email) + '. This shift';
   const primary = $('primary');
   primary.textContent = working ? 'Pause' : (paused ? 'Resume' : 'Clock in');
   primary.className = 'big' + (working ? ' pause' : '');
@@ -58,11 +58,11 @@ function render() {
   drawClock();
 }
 
-// total worked today: keeps counting from where it stopped after a pause
+// time in the current shift: continues after a pause, goes back to zero after clock out
 function drawClock() {
   if (!state || !state.loggedIn) return;
   const extra = state.dayState === 'working' ? (Date.now() - stateAt) / 1000 : 0;
-  $('clock').textContent = hms(Math.max(0, state.todayTrackedSec + extra));
+  $('clock').textContent = hms(Math.max(0, state.shiftSec + extra));
 }
 setInterval(drawClock, 1000);
 
