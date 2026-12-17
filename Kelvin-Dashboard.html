@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelvin</title>
+<script>
+// Workspace connection. Leave as is.
+window.MG_CONFIG = { url: "https://xnzrtjwbtufxfymlmcgs.supabase.co", key: "sb_publishable_4T2qCsRiubq_9vNdKs7mUw_hyqRawXt" };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root { color-scheme: light;
+    --bg:#f6f6f4; --surface:#ffffff; --sunk:#f1f1ee; --line:#e7e6e1; --line2:#d9d8d2;
+    --ink:#14161a; --ink2:#5d6068; --ink3:#8e9198;
+    --brand:#2456e6; --brand-soft:#eaf0ff;
+    --active:#257de0; --idle:#f47230; --good:#008a17; --good-soft:#e6f4e8; --bad:#d63a3b;
+    --r:14px; --shadow:0 1px 2px rgba(20,22,26,.04), 0 8px 24px -12px rgba(20,22,26,.10); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 Inter, system-ui, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: -.005em; }
+  button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
+  .hide { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* brand */
+  .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); display: grid; place-items: center; flex: none; }
+  .mark svg { width: 18px; height: 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; letter-spacing: -.02em; }
+
+  /* auth */
+  .center { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .auth { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 32px; box-shadow: var(--shadow); }
+  .auth h1 { font-size: 22px; letter-spacing: -.03em; margin: 26px 0 4px; font-weight: 600; }
+  .sub { color: var(--ink2); margin: 0 0 18px; }
+  label { display: block; color: var(--ink2); font-size: 12px; font-weight: 500; margin: 14px 0 6px; }
+  input, select { background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; padding: 9px 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
+  input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(20,22,26,.07); }
+  .auth input { width: 100%; }
+  .btn { background: var(--ink); color: #fff; border: 1px solid var(--ink); border-radius: 10px; padding: 9px 15px; font-weight: 500; cursor: pointer; transition: opacity .15s, background .15s; white-space: nowrap; }
+  .btn:hover { opacity: .88; }
+  .btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line2); } .btn.ghost:hover { background: var(--sunk); opacity: 1; }
+  .btn.danger { background: var(--surface); color: var(--bad); border-color: var(--line2); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.sm { padding: 6px 11px; font-size: 13px; }
+  .auth .btn { width: 100%; margin-top: 20px; padding: 11px; }
+  .msg { min-height: 20px; margin-top: 12px; font-size: 13px; color: var(--ink2); } .msg.err { color: var(--bad); } .msg.ok { color: var(--good); }
+  a.link { color: var(--ink); font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line2); }
+
+  /* shell */
+  .shell { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
+  aside { background: var(--surface); border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+  aside .brand { padding: 2px 8px 22px; }
+  .group { color: var(--ink3); font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; padding: 16px 10px 6px; }
+  .nav { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 8px 10px; border-radius: 9px; color: var(--ink2); cursor: pointer; text-align: left; font-weight: 500; }
+  .nav svg { width: 17px; height: 17px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .nav:hover { background: var(--sunk); color: var(--ink); }
+  .nav.on { background: var(--sunk); color: var(--ink); }
+  .me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px 8px 0; border-top: 1px solid var(--line); }
+  .me .who { flex: 1; min-width: 0; } .me .who b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .me .who span { color: var(--ink3); font-size: 12px; }
+  .icon-btn { background: none; border: 0; padding: 7px; border-radius: 8px; cursor: pointer; color: var(--ink2); display: grid; } .icon-btn:hover { background: var(--sunk); color: var(--ink); }
+  .icon-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  main { padding: 30px 36px 70px; min-width: 0; max-width: 1320px; width: 100%; }
+  @media (max-width: 860px) { .shell { grid-template-columns: 1fr; } aside { position: static; height: auto; } main { padding: 22px 18px 60px; } }
+
+  .head { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+  .head h1 { font-size: 24px; font-weight: 600; letter-spacing: -.03em; margin: 0; flex: 1; min-width: 200px; }
+  .head h1 small { display: block; font-size: 13px; font-weight: 400; color: var(--ink2); letter-spacing: 0; margin-top: 2px; }
+  .seg { display: inline-flex; background: var(--sunk); border-radius: 10px; padding: 3px; }
+  .seg button { background: none; border: 0; padding: 6px 12px; border-radius: 8px; cursor: pointer; color: var(--ink2); font-weight: 500; font-size: 13px; }
+  .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(20,22,26,.10); }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+  .card > .ct { display: flex; align-items: center; gap: 10px; padding: 16px 20px 0; } .card > .ct h2 { font-size: 14px; font-weight: 600; margin: 0; flex: 1; letter-spacing: -.01em; }
+  .card > .cb { padding: 16px 20px 20px; }
+  .card > .cb.flush { padding: 8px 8px 8px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .kpi { padding: 18px 20px; } .kpi .k { color: var(--ink2); font-size: 13px; } .kpi .v { font-size: 28px; font-weight: 600; letter-spacing: -.03em; margin-top: 6px; font-variant-numeric: tabular-nums; } .kpi .s { color: var(--ink3); font-size: 12px; margin-top: 2px; }
+  .grid2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; } .grid2.even { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 1040px) { .grid2, .grid2.even { grid-template-columns: 1fr; } }
+  .stack { display: grid; gap: 14px; margin-bottom: 14px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; color: var(--ink3); font-weight: 500; font-size: 12px; padding: 10px 12px; white-space: nowrap; }
+  td { padding: 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.click { cursor: pointer; } tr.click:hover td { background: #fafaf8; }
+  .scroll { overflow-x: auto; }
+  .person { display: flex; align-items: center; gap: 11px; } .person b { font-weight: 600; display: block; } .person span { color: var(--ink3); font-size: 12px; }
+  .av { width: 32px; height: 32px; border-radius: 50%; background: var(--sunk); border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink2); flex: none; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 99px; background: var(--sunk); color: var(--ink2); white-space: nowrap; }
+  .pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink3); }
+  .pill.on { background: var(--good-soft); color: var(--good); } .pill.on i { background: var(--good); }
+  .thumb { width: 92px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); display: block; cursor: zoom-in; background: var(--sunk); }
+  .empty { color: var(--ink3); padding: 34px 10px; text-align: center; }
+  .muted { color: var(--ink3); }
+
+  .legend { display: flex; gap: 16px; color: var(--ink2); font-size: 12px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 190px; border-bottom: 1px solid var(--line); margin-top: 16px; }
+  .bars .col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; min-width: 0; border-radius: 6px 6px 0 0; }
+  .bars .col:hover { background: var(--sunk); }
+  .bars .seg-a, .bars .seg-i { width: min(72%, 34px); } .bars .seg-a { background: var(--active); } .bars .seg-i { background: var(--idle); }
+  .bars .col > div:first-child { border-radius: 4px 4px 0 0; }
+  .blabels { display: flex; gap: 2px; color: var(--ink3); font-size: 11px; margin-top: 6px; } .blabels span { flex: 1; text-align: center; min-width: 0; overflow: hidden; white-space: nowrap; }
+  .tip { position: fixed; z-index: 30; pointer-events: none; background: var(--ink); color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+  .rank { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(60px, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; }
+  .rank + .rank { border-top: 1px solid var(--line); }
+  .rank .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank .t { height: 6px; border-radius: 3px; background: var(--sunk); } .rank .t i { display: block; height: 100%; border-radius: 3px; background: var(--active); min-width: 3px; }
+  .rank .v { font-variant-numeric: tabular-nums; color: var(--ink2); font-size: 13px; }
+  .live { display: grid; grid-template-columns: 1fr 1fr; } .live > div { padding: 16px 20px; } .live > div:nth-child(odd) { border-right: 1px solid var(--line); } .live > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .live .k { color: var(--ink2); font-size: 13px; } .live .v { font-size: 26px; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .live .v small { font-size: 14px; color: var(--ink3); font-weight: 400; }
+  .title { max-width: 460px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .shot img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; cursor: zoom-in; background: var(--sunk); transition: transform .15s; }
+  .shot img:hover { transform: translateY(-2px); }
+  .shot .cap { font-size: 12px; color: var(--ink2); margin-top: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .shot .cap b { color: var(--ink); font-weight: 600; }
+  .box { position: fixed; inset: 0; background: rgba(14,15,18,.92); z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; gap: 14px; color: #fff; }
+  .box img { max-width: 100%; max-height: calc(100vh - 120px); border-radius: 10px; }
+  .box .ctl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .help { color: var(--ink2); font-size: 13px; margin-top: 12px; }
+  .field { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 14px 0; } .field + .field { border-top: 1px solid var(--line); } .field label { margin: 0; font-size: 14px; color: var(--ink); font-weight: 400; }
+</style>
+</head>
+<body>
+
+<div id="auth" class="center hide">
+  <div class="auth">
+    <div class="brand"><span class="mark" data-mark></span>Kelvin</div>
+    <div id="a-setup" class="hide">
+      <h1>Connect workspace</h1><p class="sub">Paste the two values from Supabase.</p>
+      <label for="cfg-url">Project URL</label><input id="cfg-url" placeholder="https://xxxx.supabase.co" spellcheck="false">
+      <label for="cfg-key">Project key</label><input id="cfg-key" spellcheck="false">
+      <button class="btn" id="cfg-save">Save</button>
+    </div>
+    <div id="a-login" class="hide">
+      <h1 id="l-title">Welcome back</h1><p class="sub" id="l-sub">Log in with your work email.</p>
+      <label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username">
+      <label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password">
+      <button class="btn" id="l-btn">Log in</button>
+      <p class="sub" style="margin:18px 0 0;text-align:center"><span id="l-swt">First time here?</span> <a class="link" id="l-sw">Create your password</a></p>
+      <p class="sub" style="margin:6px 0 0;text-align:center"><a class="link" id="l-reset">Change workspace</a></p>
+    </div>
+    <div class="msg" id="a-msg"></div>
+  </div>
+</div>
+
+<div id="app" class="shell hide">
+  <aside>
+    <div class="brand"><span class="mark" data-mark></span>Kelvin</div>
+    <div id="nav"></div>
+    <div class="me"><span class="av" id="me-av"></span><div class="who"><b id="who"></b><span id="who-role"></span></div>
+      <button class="icon-btn" id="logout" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/></svg></button></div>
+  </aside>
+  <main id="view"></main>
+</div>
+<div id="tip" class="tip hide"></div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const MARK = '<svg viewBox="0 0 24 24" fill="none"><path d="M9.2 3.5h5.6M10 3.5v5.2L5.1 17.4A1.8 1.8 0 0 0 6.7 20h10.6a1.8 1.8 0 0 0 1.6-2.6L14 8.7V3.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.6 14.2h8.8l1.9 3.5a.9.9 0 0 1-.8 1.3H6.5a.9.9 0 0 1-.8-1.3l1.9-3.5Z" fill="#5b8cff"/></svg>';
+for (const m of document.querySelectorAll('[data-mark]')) m.innerHTML = MARK;
+const ICONS = {
+  home: 'M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-7.5Z',
+  live: 'M12 12h.01M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8',
+  people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM3 20a6 6 0 0 1 12 0M16 4.3a3.5 3.5 0 0 1 0 6.4M17.5 14.4A6 6 0 0 1 21 20',
+  person: 'M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0',
+  shots: 'M4 6h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1ZM8 20h8M12 17v3',
+  reports: 'M5 20V10M12 20V4M19 20v-7',
+  team: 'M12 5v14M5 12h14',
+  settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
+};
+// tiny DOM builder: every text goes in through textContent, so window titles can never inject HTML
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'style') n.style.cssText = v; else if (k in n && k !== 'list') n[k] = v; else n.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+function icon(name) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', ICONS[name]); s.append(p); return s; }
+const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }, del(k) { try { localStorage.removeItem(k); } catch (_) {} } };
+const pad = (n) => String(n).padStart(2, '0');
+const hm = (s) => { const m = Math.round((s || 0) / 60); return Math.floor(m / 60) + 'h ' + pad(m % 60) + 'm'; };
+const clock = (d) => d ? new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-';
+const dayStr = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const dayStart = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const pct = (a, i) => (a + i) > 0 ? Math.round(100 * a / (a + i)) + '%' : '-';
+const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+const ONLINE_MS = 3 * 60000;
+
+let sb = null, me = null, people = [], tab = 'home', refreshTimer = null, createMode = false;
+const ui = { day: dayStr(new Date()), user: null, range: 7, shotUser: '', from: dayStr(addDays(new Date(), -6)), to: dayStr(new Date()) };
+
+function msg(text, kind) { const m = $('a-msg'); m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); }
+function niceErr(e) {
+  const m = String(e && e.message || e);
+  if (/EMAIL_NOT_INVITED|Database error saving new user/i.test(m)) return 'This email is not on the team list.';
+  if (/Invalid login credentials/i.test(m)) return 'Wrong email or password.';
+  if (/already registered/i.test(m)) return 'This email already has a password. Use Log in.';
+  if (/Failed to fetch|NetworkError/i.test(m)) return 'Could not reach the server. Check the internet connection.';
+  return m;
+}
+function check(res) { if (res.error) throw res.error; return res.data; }
+async function fetchAll(build) { // read past the 1000-row page limit
+  const out = [];
+  for (let from = 0; from < 50000; from += 1000) {
+    const rows = check(await build().range(from, from + 999));
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
+
+// ---------- start / login ----------
+function getCfg() {
+  const c = window.MG_CONFIG || {};
+  if (c.url && c.key) return { url: c.url.trim(), key: c.key.trim(), fixed: true };
+  const url = store.get('mg_url'), key = store.get('mg_key');
+  return url && key ? { url, key } : null;
+}
+function showAuth(which) {
+  $('app').classList.add('hide'); $('auth').classList.remove('hide');
+  $('a-setup').classList.toggle('hide', which !== 'setup'); $('a-login').classList.toggle('hide', which !== 'login');
+  const cfg = getCfg(); $('l-reset').parentNode.classList.toggle('hide', !!(cfg && cfg.fixed));
+}
+async function boot() {
+  const cfg = getCfg();
+  if (!cfg) return showAuth('setup');
+  try { sb = supabase.createClient(cfg.url, cfg.key); } catch (e) { msg('The project URL or key looks wrong.', 'err'); return showAuth('setup'); }
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) return enter();
+  showAuth('login');
+}
+$('cfg-save').onclick = () => {
+  const url = $('cfg-url').value.trim().replace(/\/+$/, ''), key = $('cfg-key').value.trim();
+  if (!/^https:\/\/.+/.test(url) || key.length < 20) return msg('Enter the project URL (starts with https://) and the key.', 'err');
+  store.set('mg_url', url); store.set('mg_key', key); msg(''); boot();
+};
+$('l-reset').onclick = () => { store.del('mg_url'); store.del('mg_key'); msg(''); showAuth('setup'); };
+$('l-sw').onclick = () => {
+  createMode = !createMode;
+  $('l-title').textContent = createMode ? 'Create your password' : 'Welcome back';
+  $('l-btn').textContent = createMode ? 'Create account' : 'Log in';
+  $('l-sub').textContent = createMode ? 'Use the email that was added to the team list.' : 'Log in with your work email.';
+  $('l-swt').textContent = createMode ? 'Already have a password?' : 'First time here?';
+  $('l-sw').textContent = createMode ? 'Log in' : 'Create your password';
+  $('l-pass').autocomplete = createMode ? 'new-password' : 'current-password'; msg('');
+};
+async function doLogin() {
+  const email = $('l-email').value.trim().toLowerCase(), password = $('l-pass').value;
+  if (!email || !password) return msg('Enter your email and password.', 'err');
+  if (createMode && password.length < 8) return msg('Use at least 8 characters for the password.', 'err');
+  $('l-btn').disabled = true; msg('Please wait...');
+  try {
+    if (createMode) {
+      const d = check(await sb.auth.signUp({ email, password }));
+      if (!d.session) { msg('Check your email and click the confirm link. Then log in here.', 'ok'); return; }
+    } else check(await sb.auth.signInWithPassword({ email, password }));
+    $('l-pass').value = ''; msg(''); await enter();
+  } catch (e) { msg(niceErr(e), 'err'); } finally { $('l-btn').disabled = false; }
+}
+$('l-btn').onclick = doLogin;
+$('l-pass').onkeydown = (e) => { if (e.key === 'Enter') doLogin(); };
+$('logout').onclick = async () => { clearInterval(refreshTimer); await sb.auth.signOut(); me = null; showAuth('login'); };
+
+async function enter() {
+  try {
+    const { data: u } = await sb.auth.getUser();
+    if (!u || !u.user) throw new Error('Please log in again.');
+    const rows = check(await sb.from('profiles').select('*').eq('id', u.user.id));
+    if (!rows.length || !rows[0].active) throw new Error('Your account is not active. Ask your admin.');
+    me = rows[0];
+  } catch (e) { await sb.auth.signOut(); showAuth('login'); return msg(niceErr(e), 'err'); }
+  $('auth').classList.add('hide'); $('app').classList.remove('hide');
+  $('who').textContent = me.full_name; $('who-role').textContent = me.role === 'admin' ? 'Admin' : 'Employee'; $('me-av').textContent = initials(me.full_name);
+  await loadPeople();
+  const admin = me.role === 'admin';
+  const groups = admin
+    ? [['', [['home', 'Home', 'home'], ['today', 'Real-time', 'live']]], ['People', [['employees', 'Employees', 'people'], ['person', 'Employee detail', 'person']]],
+       ['Insights', [['shots', 'Screenshots', 'shots'], ['reports', 'Reports', 'reports']]], ['Workspace', [['team', 'Team', 'team'], ['settings', 'Settings', 'settings']]]]
+    : [['', [['person', 'My activity', 'person']]]];
+  $('nav').replaceChildren(...groups.flatMap(([g, items]) => [g ? el('div', { class: 'group', text: g }) : null,
+    ...items.map(([id, name, ic]) => el('button', { class: 'nav', 'data-tab': id, onclick: () => go(id) }, icon(ic), name))]).filter(Boolean));
+  ui.user = admin ? (people.find((p) => p.role !== 'admin') || me).id : me.id;
+  go(admin ? 'home' : 'person');
+  if (admin) cleanup(false).catch(() => {});
+}
+async function loadPeople() { people = check(await sb.from('profiles').select('*').order('full_name')); }
+function go(id) {
+  tab = id; clearInterval(refreshTimer);
+  for (const b of $('nav').querySelectorAll('.nav')) b.classList.toggle('on', b.dataset.tab === id);
+  render();
+  if (id === 'today') refreshTimer = setInterval(() => { if (ui.day === dayStr(new Date())) render(true); }, 60000);
+}
+let renderSeq = 0;
+async function render(quiet) {
+  const seq = ++renderSeq, view = $('view');
+  if (!quiet) view.replaceChildren(el('div', { class: 'empty', text: 'Loading...' }));
+  try {
+    const node = await ({ home: viewHome, today: viewToday, employees: viewEmployees, person: viewPerson, shots: viewShots, reports: viewReports, team: viewTeam, settings: viewSettings })[tab]();
+    if (seq === renderSeq) view.replaceChildren(node);
+  } catch (e) { if (seq === renderSeq) view.replaceChildren(el('div', { class: 'empty', text: 'Could not load: ' + niceErr(e) })); }
+}
+
+// ---------- shared pieces ----------
+function sessEnd(s) { return s.ended_at || s.last_seen_at; }
+function isOnline(s) { return !s.ended_at && Date.now() - new Date(s.last_seen_at).getTime() < ONLINE_MS; }
+function sumDay(sessions) {
+  const o = { active: 0, idle: 0, first: null, last: null, online: false, out: false };
+  for (const s of sessions) {
+    o.active += s.active_seconds; o.idle += s.idle_seconds;
+    if (!o.first || s.started_at < o.first) o.first = s.started_at;
+    if (!o.last || sessEnd(s) > o.last) { o.last = sessEnd(s); o.out = s.end_reason === 'clock_out'; }
+    if (isOnline(s)) o.online = true;
+  }
+  return o;
+}
+function dateInput(value, onchange) { return el('input', { type: 'date', value, max: dayStr(new Date()), onchange: (e) => { if (e.target.value) onchange(e.target.value); } }); }
+function head(title, sub, ...right) { return el('div', { class: 'head' }, el('h1', {}, title, sub ? el('small', { text: sub }) : null), ...right); }
+function card(title, body, opts) { opts = opts || {}; return el('div', { class: 'card' + (opts.cls ? ' ' + opts.cls : '') }, title ? el('div', { class: 'ct' }, el('h2', { text: title }), opts.right) : null, el('div', { class: 'cb' + (opts.flush ? ' flush scroll' : '') }, body)); }
+function kpi(k, v, s) { return el('div', { class: 'card kpi' }, el('div', { class: 'k', text: k }), el('div', { class: 'v', text: v }), s ? el('div', { class: 's', text: s }) : null); }
+function personCell(p) { return el('div', { class: 'person' }, el('span', { class: 'av', text: initials(p.full_name) }), el('div', {}, el('b', { text: p.full_name }), el('span', { text: p.email }))); }
+function statusPill(d) { return el('span', { class: 'pill' + (d.online ? ' on' : '') }, el('i'), d.online ? 'Working now' : (!d.first ? 'Not clocked in' : (d.out ? 'Clocked out' : 'On break'))); }
+function outTime(d, isToday) { return d.online ? 'Now' : (!d.first ? '-' : (d.out || !isToday ? clock(d.last) : 'On break')); }
+function legend(note) { return el('div', { class: 'legend' }, el('span', {}, el('i', { style: 'background:var(--active)' }), 'Active'), el('span', {}, el('i', { style: 'background:var(--idle)' }), 'Idle'), note ? el('span', { class: 'muted', text: note }) : null); }
+function rankList(rows, empty) { // rows: [{name, seconds}]
+  if (!rows.length) return el('div', { class: 'empty', text: empty });
+  const max = rows[0].seconds || 1;
+  return el('div', {}, rows.map((r) => el('div', { class: 'rank' }, el('div', { class: 'n', text: r.name, title: r.name }), el('div', { class: 't' }, el('i', { style: 'width:' + (100 * r.seconds / max) + '%' })), el('div', { class: 'v', text: hm(r.seconds) }))));
+}
+function stackedBars(cols, full) { // cols: [{label, a, i, tip}], full = seconds for a full-height bar
+  return el('div', {}, el('div', { class: 'bars' }, cols.map((c) => {
+    const col = el('div', { class: 'col' }, c.i > 0 && el('div', { class: 'seg-i', style: 'height:' + (100 * c.i / full) + '%' }), c.a > 0 && el('div', { class: 'seg-a', style: 'height:' + (100 * c.a / full) + '%' }));
+    tipOn(col, c.tip); return col; })), el('div', { class: 'blabels' }, cols.map((c) => el('span', { text: c.label }))));
+}
+async function signedUrls(paths) {
+  const map = {};
+  for (let i = 0; i < paths.length; i += 100) {
+    const data = check(await sb.storage.from('screenshots').createSignedUrls(paths.slice(i, i + 100), 3600));
+    for (const d of data) if (d.signedUrl) map[d.path] = d.signedUrl;
+  }
+  return map;
+}
+function lightbox(shots, index) {
+  let i = index;
+  const img = el('img', { alt: 'Screenshot' }), cap = el('span', { style: 'opacity:.75' });
+  const show = () => { const s = shots[i]; img.src = s.url; cap.textContent = s.who + '  ·  ' + new Date(s.taken_at).toLocaleString() + (s.app ? '  ·  ' + s.app : '') + '  (' + (i + 1) + ' of ' + shots.length + ')'; };
+  const step = (d) => { i = (i + d + shots.length) % shots.length; show(); };
+  const close = () => { box.remove(); document.removeEventListener('keydown', key); };
+  const key = (e) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); };
+  const box = el('div', { class: 'box', onclick: (e) => { if (e.target === box) close(); } }, img,
+    el('div', { class: 'ctl' }, el('button', { class: 'btn ghost sm', text: 'Previous', onclick: () => step(-1) }), cap,
+      el('button', { class: 'btn ghost sm', text: 'Next', onclick: () => step(1) }), el('button', { class: 'btn ghost sm', text: 'Close', onclick: close })));
+  document.addEventListener('keydown', key); document.body.append(box); show();
+}
+function shotGrid(list, showName) {
+  return el('div', { class: 'shots' }, list.map((s, i) => el('div', { class: 'shot' },
+    el('img', { src: s.url, loading: 'lazy', alt: 'Screenshot at ' + clock(s.taken_at), onclick: () => lightbox(list, i) }),
+    el('div', { class: 'cap', title: s.title }, el('b', { text: clock(s.taken_at) }), '  ' + (showName ? s.who + (s.app ? ' · ' : '') : '') + (s.app || '')))));
+}
+function tipOn(node, text) {
+  node.addEventListener('mousemove', (e) => { const t = $('tip'); t.textContent = text; t.classList.remove('hide'); t.style.left = Math.min(e.clientX + 12, innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = (e.clientY - 36) + 'px'; });
+  node.addEventListener('mouseleave', () => $('tip').classList.add('hide'));
+}
+
+// ---------- Home ----------
+async function viewHome() {
+  const today = dayStart(dayStr(new Date())), from = addDays(today, -(ui.range - 1)), to = addDays(today, 1), fi = from.toISOString(), ti = to.toISOString();
+  const [sessions, apps] = await Promise.all([
+    fetchAll(() => sb.from('work_sessions').select('*').gte('started_at', fi).lt('started_at', ti).order('started_at')),
+    sb.rpc('team_app_usage', { p_from: fi, p_to: ti }).then(check).catch(() => []),
+  ]);
+  const staff = people.filter((p) => p.active), byDay = {}, byUser = {}, personDays = new Set();
+  let A = 0, I = 0;
+  for (const s of sessions) {
+    const d = dayStr(new Date(s.started_at));
+    (byDay[d] = byDay[d] || { a: 0, i: 0 }); byDay[d].a += s.active_seconds; byDay[d].i += s.idle_seconds;
+    byUser[s.user_id] = (byUser[s.user_id] || 0) + s.active_seconds; personDays.add(s.user_id + d);
+    A += s.active_seconds; I += s.idle_seconds;
+  }
+  const cols = [], step = ui.range > 14 ? 3 : 1;
+  for (let n = 0; n < ui.range; n++) { const d = addDays(from, n), k = dayStr(d), v = byDay[k] || { a: 0, i: 0 };
+    cols.push({ a: v.a, i: v.i, label: (n % step === 0 || n === ui.range - 1) ? d.toLocaleDateString([], { day: 'numeric', month: 'short' }) : '', tip: d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ':  active ' + hm(v.a) + ', idle ' + hm(v.i) }); }
+  const full = Math.max(3600, ...cols.map((c) => c.a + c.i));
+  const todaySess = sessions.filter((s) => dayStr(new Date(s.started_at)) === dayStr(new Date()));
+  const workedToday = new Set(todaySess.map((s) => s.user_id)), onlineNow = new Set(todaySess.filter(isOnline).map((s) => s.user_id));
+  const tA = todaySess.reduce((a, s) => a + s.active_seconds, 0);
+  const name = Object.fromEntries(people.map((p) => [p.id, p.full_name]));
+  const top = Object.entries(byUser).map(([id, seconds]) => ({ name: name[id] || 'Unknown', seconds })).sort((a, b) => b.seconds - a.seconds).slice(0, 7);
+  const seg = el('div', { class: 'seg' }, [7, 14, 30].map((n) => el('button', { class: ui.range === n ? 'on' : '', text: 'Last ' + n + ' days', onclick: () => { ui.range = n; render(); } })));
+  const live = (k, v, of) => el('div', {}, el('div', { class: 'k', text: k }), el('div', { class: 'v' }, v, of != null ? el('small', { text: ' / ' + of }) : null));
+  return el('div', {},
+    head('Hello, ' + me.full_name.split(' ')[0], from.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' to ' + today.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }), seg),
+    el('div', { class: 'kpis' }, kpi('Daily average work time', personDays.size ? hm(A / personDays.size) : '0h 00m', 'Active time per person per day'), kpi('Total active time', hm(A)), kpi('Total idle time', hm(I)), kpi('Activity', pct(A, I), 'Active share of tracked time')),
+    el('div', { class: 'stack' }, card('Work time trend', cols.some((c) => c.a + c.i) ? stackedBars(cols, full) : el('div', { class: 'empty', text: 'No time tracked in this period yet.' }), { right: legend('Team hours per day') })),
+    el('div', { class: 'grid2 even' },
+      el('div', { class: 'card' }, el('div', { class: 'ct', style: 'padding-bottom:14px;border-bottom:1px solid var(--line)' }, el('h2', { text: 'Real-time' }), el('span', { class: 'pill on' }, el('i'), 'Live')),
+        el('div', { class: 'live' }, live('Working now', onlineNow.size), live('Worked today', workedToday.size, staff.length), live('Active time today', hm(tA)), live('Not started today', Math.max(0, staff.length - workedToday.size)))),
+      card('Most used apps', rankList(apps.slice(0, 7).map((a) => ({ name: a.app, seconds: a.seconds })), 'No app data in this period.'))),
+    el('div', { class: 'stack' }, card('Most active people', rankList(top, 'No time tracked in this period yet.'))));
+}
+
+// ---------- Real-time ----------
+async function viewToday() {
+  const from = dayStart(ui.day), to = addDays(from, 1), fi = from.toISOString(), ti = to.toISOString();
+  const [sessions, top, shots] = await Promise.all([
+    fetchAll(() => sb.from('work_sessions').select('*').gte('started_at', fi).lt('started_at', ti).order('started_at')),
+    sb.rpc('team_top_app', { p_from: fi, p_to: ti }).then(check),
+    sb.from('screenshots').select('user_id,taken_at,path,app').gte('taken_at', fi).lt('taken_at', ti).order('taken_at', { ascending: false }).limit(1000).then(check),
+  ]);
+  const latest = {}; for (const s of shots) if (!latest[s.user_id]) latest[s.user_id] = s;
+  const urls = await signedUrls(Object.values(latest).map((s) => s.path));
+  const topBy = Object.fromEntries(top.map((t) => [t.user_id, t.app]));
+  const staff = people.filter((p) => p.active);
+  const rows = staff.map((p) => ({ p, d: sumDay(sessions.filter((s) => s.user_id === p.id)), shot: latest[p.id] })).sort((a, b) => (b.d.online - a.d.online) || (b.d.active - a.d.active));
+  const worked = rows.filter((r) => r.d.first), tot = worked.reduce((a, r) => ({ a: a.a + r.d.active, i: a.i + r.d.idle }), { a: 0, i: 0 });
+  const isToday = ui.day === dayStr(new Date());
+  const body = rows.map((r) => el('tr', { class: 'click', onclick: () => { ui.user = r.p.id; go('person'); } },
+    el('td', {}, personCell(r.p)), el('td', {}, isToday ? statusPill(r.d) : el('span', { class: 'pill', text: r.d.first ? 'Worked' : 'No time logged' })),
+    el('td', { class: 'num', text: clock(r.d.first) }), el('td', { class: 'num', text: outTime(r.d, isToday) }),
+    el('td', { class: 'num', text: r.d.first ? hm(r.d.active) : '-' }), el('td', { class: 'num', text: r.d.first ? hm(r.d.idle) : '-' }),
+    el('td', { class: 'num', text: pct(r.d.active, r.d.idle) }), el('td', { text: topBy[r.p.id] || '-' }),
+    el('td', {}, r.shot && urls[r.shot.path] ? el('img', { class: 'thumb', src: urls[r.shot.path], loading: 'lazy', alt: 'Latest screenshot', title: 'Taken ' + clock(r.shot.taken_at),
+      onclick: (e) => { e.stopPropagation(); lightbox([{ ...r.shot, url: urls[r.shot.path], who: r.p.full_name }], 0); } }) : el('span', { class: 'muted', text: '-' }))));
+  return el('div', {},
+    head(isToday ? 'Real-time' : from.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }), isToday ? 'Updates every minute' : null, dateInput(ui.day, (v) => { ui.day = v; render(); }), el('button', { class: 'btn ghost', text: 'Refresh', onclick: () => render() })),
+    el('div', { class: 'kpis' }, kpi(isToday ? 'Working now' : 'People who worked', (isToday ? rows.filter((r) => r.d.online).length : worked.length) + ' of ' + staff.length), kpi('Total active time', hm(tot.a)), kpi('Total idle time', hm(tot.i)), kpi('Activity', pct(tot.a, tot.i))),
+    card(null, staff.length ? el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Employee' }), el('th', { text: 'Status' }),
+      ...['Clock in', 'Clock out', 'Active', 'Idle', 'Activity'].map((t) => el('th', { class: 'num', text: t })), el('th', { text: 'Top app' }), el('th', { text: 'Latest screenshot' }))), el('tbody', {}, body)) : el('div', { class: 'empty', text: 'No employees yet. Add them in Team.' }), { flush: true }));
+}
+
+// ---------- Employees ----------
+async function viewEmployees() {
+  const today = dayStart(dayStr(new Date())), from = addDays(today, -(ui.range - 1)), to = addDays(today, 1);
+  const sessions = await fetchAll(() => sb.from('work_sessions').select('*').gte('started_at', from.toISOString()).lt('started_at', to.toISOString()));
+  const rows = people.filter((p) => p.active).map((p) => { const list = sessions.filter((s) => s.user_id === p.id), d = sumDay(list); return { p, d, days: new Set(list.map((s) => dayStr(new Date(s.started_at)))).size }; }).sort((a, b) => b.d.active - a.d.active);
+  const seg = el('div', { class: 'seg' }, [7, 14, 30].map((n) => el('button', { class: ui.range === n ? 'on' : '', text: 'Last ' + n + ' days', onclick: () => { ui.range = n; render(); } })));
+  return el('div', {}, head('Employees', rows.length + ' active ' + (rows.length === 1 ? 'person' : 'people'), seg, el('button', { class: 'btn', text: 'Add employee', onclick: () => go('team') })),
+    card(null, rows.length ? el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Employee' }), el('th', { text: 'Status' }), ...['Days worked', 'Active', 'Idle', 'Average per day', 'Activity'].map((t) => el('th', { class: 'num', text: t })))),
+      el('tbody', {}, rows.map((r) => el('tr', { class: 'click', onclick: () => { ui.user = r.p.id; ui.day = dayStr(new Date()); go('person'); } }, el('td', {}, personCell(r.p)), el('td', {}, statusPill(sumDay(sessions.filter((s) => s.user_id === r.p.id && dayStr(new Date(s.started_at)) === dayStr(new Date()))))),
+        el('td', { class: 'num', text: r.days }), el('td', { class: 'num', text: hm(r.d.active) }), el('td', { class: 'num', text: hm(r.d.idle) }), el('td', { class: 'num', text: r.days ? hm(r.d.active / r.days) : '-' }), el('td', { class: 'num', text: pct(r.d.active, r.d.idle) }))))) : el('div', { class: 'empty', text: 'No employees yet. Add them in Team.' }), { flush: true }));
+}
+
+// ---------- Employee detail ----------
+async function viewPerson() {
+  const p = people.find((x) => x.id === ui.user) || me, from = dayStart(ui.day), to = addDays(from, 1), fi = from.toISOString(), ti = to.toISOString();
+  const [sessions, apps, titles, hours, shots] = await Promise.all([
+    sb.from('work_sessions').select('*').eq('user_id', p.id).gte('started_at', fi).lt('started_at', ti).order('started_at').then(check),
+    sb.rpc('app_usage', { p_user: p.id, p_from: fi, p_to: ti }).then(check),
+    sb.rpc('title_usage', { p_user: p.id, p_from: fi, p_to: ti }).then(check),
+    sb.rpc('hourly_activity', { p_user: p.id, p_from: fi, p_to: ti, p_tz: TZ }).then(check),
+    fetchAll(() => sb.from('screenshots').select('taken_at,path,app,title').eq('user_id', p.id).gte('taken_at', fi).lt('taken_at', ti).order('taken_at')),
+  ]);
+  const urls = await signedUrls(shots.map((s) => s.path));
+  const list = shots.filter((s) => urls[s.path]).map((s) => ({ ...s, url: urls[s.path], who: p.full_name }));
+  const d = sumDay(sessions);
+  let chart = el('div', { class: 'empty', text: 'No activity on this day.' });
+  if (hours.length) {
+    const by = Object.fromEntries(hours.map((h) => [h.hour, h]));
+    const lo = Math.max(0, Math.min(...hours.map((h) => h.hour)) - 1), hi = Math.min(23, Math.max(...hours.map((h) => h.hour)) + 1), cols = [];
+    for (let h = lo; h <= hi; h++) { const a = Math.min(3600, by[h] ? by[h].active_seconds : 0), i = Math.min(3600 - a, by[h] ? by[h].idle_seconds : 0);
+      cols.push({ a, i, label: pad(h), tip: pad(h) + ':00   active ' + Math.round(a / 60) + ' min, idle ' + Math.round(i / 60) + ' min' }); }
+    chart = stackedBars(cols, 3600);
+  }
+  const titleTable = titles.length ? el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Window or page' }), el('th', { text: 'App' }), el('th', { class: 'num', text: 'Time' }))),
+    el('tbody', {}, titles.slice(0, 40).map((t) => el('tr', {}, el('td', {}, el('div', { class: 'title', text: t.title || '(no title)', title: t.title })), el('td', { class: 'muted', text: t.app }), el('td', { class: 'num', text: hm(t.seconds) }))))) : el('div', { class: 'empty', text: 'No window data.' });
+  const picker = me.role === 'admin' ? el('select', { 'aria-label': 'Employee', onchange: (e) => { ui.user = e.target.value; render(); } }, people.map((x) => el('option', { value: x.id, text: x.full_name + (x.active ? '' : ' (off)'), selected: x.id === p.id }))) : null;
+  return el('div', {},
+    head(p.full_name, from.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), picker,
+      el('button', { class: 'btn ghost', text: '‹', title: 'Previous day', onclick: () => { ui.day = dayStr(addDays(from, -1)); render(); } }), dateInput(ui.day, (v) => { ui.day = v; render(); }),
+      el('button', { class: 'btn ghost', text: '›', title: 'Next day', disabled: ui.day >= dayStr(new Date()), onclick: () => { ui.day = dayStr(addDays(from, 1)); render(); } })),
+    el('div', { class: 'kpis' }, kpi('Clock in', clock(d.first)), kpi('Clock out', d.online ? 'Working' : outTime(d, ui.day === dayStr(new Date()))), kpi('Active time', hm(d.active)), kpi('Idle time', hm(d.idle)), kpi('Activity', pct(d.active, d.idle))),
+    el('div', { class: 'grid2' }, card('Activity by hour', chart, { right: legend('Minutes per hour') }), card('Apps used', rankList(apps.slice(0, 9).map((a) => ({ name: a.app, seconds: a.seconds })), 'No app data.'))),
+    el('div', { class: 'stack' }, card('Screenshots', list.length ? shotGrid(list, false) : el('div', { class: 'empty', text: 'No screenshots on this day.' }), { right: el('span', { class: 'muted', text: list.length + ' captured' }) })),
+    card('Windows and pages', titleTable, { flush: true }));
+}
+
+// ---------- Screenshots ----------
+async function viewShots() {
+  const from = dayStart(ui.day), to = addDays(from, 1);
+  let q = sb.from('screenshots').select('user_id,taken_at,path,app,title').gte('taken_at', from.toISOString()).lt('taken_at', to.toISOString()).order('taken_at', { ascending: false }).limit(300);
+  if (ui.shotUser) q = q.eq('user_id', ui.shotUser);
+  const shots = check(await q), urls = await signedUrls(shots.map((s) => s.path));
+  const name = Object.fromEntries(people.map((p) => [p.id, p.full_name]));
+  const list = shots.filter((s) => urls[s.path]).map((s) => ({ ...s, url: urls[s.path], who: name[s.user_id] || 'Unknown' }));
+  const picker = el('select', { 'aria-label': 'Employee', onchange: (e) => { ui.shotUser = e.target.value; render(); } }, el('option', { value: '', text: 'Everyone' }), people.map((x) => el('option', { value: x.id, text: x.full_name, selected: x.id === ui.shotUser })));
+  return el('div', {}, head('Screenshots', list.length + ' on ' + from.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }) + (shots.length === 300 ? ' (newest 300 shown)' : ''), picker, dateInput(ui.day, (v) => { ui.day = v; render(); })),
+    card(null, list.length ? shotGrid(list, !ui.shotUser) : el('div', { class: 'empty', text: 'No screenshots on this day.' })));
+}
+
+// ---------- Reports ----------
+async function viewReports() {
+  const from = dayStart(ui.from), to = addDays(dayStart(ui.to), 1);
+  const sessions = await fetchAll(() => sb.from('work_sessions').select('*').gte('started_at', from.toISOString()).lt('started_at', to.toISOString()).order('started_at'));
+  const name = Object.fromEntries(people.map((p) => [p.id, p.full_name]));
+  const groups = {}; for (const s of sessions) { const k = s.user_id + '|' + dayStr(new Date(s.started_at)); (groups[k] = groups[k] || []).push(s); }
+  const daily = Object.entries(groups).map(([k, list]) => { const [uid, day] = k.split('|'); return { uid, day, name: name[uid] || 'Unknown', ...sumDay(list) }; }).sort((a, b) => b.day.localeCompare(a.day) || a.name.localeCompare(b.name));
+  const per = {}; for (const r of daily) { const o = per[r.uid] = per[r.uid] || { name: r.name, days: 0, active: 0, idle: 0 }; o.days++; o.active += r.active; o.idle += r.idle; }
+  const summary = Object.values(per).sort((a, b) => b.active - a.active);
+  const csv = () => {
+    const q = (v) => '"' + String(v).replace(/"/g, '""') + '"', hrs = (s) => (s / 3600).toFixed(2);
+    const lines = [['Date', 'Employee', 'Clock in', 'Clock out', 'Active hours', 'Idle hours', 'Activity'].join(',')].concat(daily.map((r) => [r.day, q(r.name), clock(r.first), clock(r.last), hrs(r.active), hrs(r.idle), pct(r.active, r.idle)].join(',')));
+    const a = el('a', { href: URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })), download: 'kelvin-' + ui.from + '-to-' + ui.to + '.csv' });
+    document.body.append(a); a.click(); a.remove();
+  };
+  const set = (k) => (v) => { ui[k] = v; if (ui.from > ui.to) ui[k === 'from' ? 'to' : 'from'] = v; render(); };
+  const none = () => el('div', { class: 'empty', text: 'No time logged in this range.' });
+  return el('div', {}, head('Reports', null, dateInput(ui.from, set('from')), el('span', { class: 'muted', text: 'to' }), dateInput(ui.to, set('to')), el('button', { class: 'btn', text: 'Download CSV', disabled: !daily.length, onclick: csv })),
+    el('div', { class: 'stack' }, card('Totals per employee', summary.length ? el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Employee' }), ...['Days worked', 'Active', 'Idle', 'Average per day', 'Activity'].map((t) => el('th', { class: 'num', text: t })))),
+      el('tbody', {}, summary.map((r) => el('tr', {}, el('td', { text: r.name }), el('td', { class: 'num', text: r.days }), el('td', { class: 'num', text: hm(r.active) }), el('td', { class: 'num', text: hm(r.idle) }), el('td', { class: 'num', text: hm(r.active / r.days) }), el('td', { class: 'num', text: pct(r.active, r.idle) }))))) : none(), { flush: true })),
+    card('Daily attendance', daily.length ? el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Date' }), el('th', { text: 'Employee' }), ...['Clock in', 'Clock out', 'Active', 'Idle', 'Activity'].map((t) => el('th', { class: 'num', text: t })))),
+      el('tbody', {}, daily.map((r) => el('tr', { class: 'click', onclick: () => { ui.user = r.uid; ui.day = r.day; go('person'); } }, el('td', { text: dayStart(r.day).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) }), el('td', { text: r.name }),
+        el('td', { class: 'num', text: clock(r.first) }), el('td', { class: 'num', text: r.online ? 'Now' : clock(r.last) }), el('td', { class: 'num', text: hm(r.active) }), el('td', { class: 'num', text: hm(r.idle) }), el('td', { class: 'num', text: pct(r.active, r.idle) }))))) : none(), { flush: true }));
+}
+
+// ---------- Team ----------
+async function viewTeam() {
+  await loadPeople();
+  const invites = check(await sb.from('invites').select('*').order('created_at'));
+  const joined = new Set(people.map((p) => p.email.toLowerCase())), pending = invites.filter((i) => !joined.has(i.email.toLowerCase()));
+  const note = el('div', { class: 'msg' });
+  const nameIn = el('input', { id: 't-name', placeholder: 'Full name', 'aria-label': 'Full name' }), emailIn = el('input', { id: 't-email', type: 'email', placeholder: 'Work email', 'aria-label': 'Work email' });
+  const roleIn = el('select', { id: 't-role', 'aria-label': 'Role' }, el('option', { value: 'employee', text: 'Employee' }), el('option', { value: 'admin', text: 'Admin' }));
+  const add = async () => {
+    const full_name = nameIn.value.trim(), email = emailIn.value.trim().toLowerCase();
+    if (!full_name || !/^\S+@\S+\.\S+$/.test(email)) { note.className = 'msg err'; note.textContent = 'Enter a name and a valid email.'; return; }
+    const res = await sb.from('invites').upsert({ email, full_name, role: roleIn.value });
+    if (res.error) { note.className = 'msg err'; note.textContent = niceErr(res.error); return; }
+    render();
+  };
+  const toggle = async (p) => { check(await sb.from('profiles').update({ active: !p.active }).eq('id', p.id)); render(); };
+  return el('div', {}, head('Team'),
+    el('div', { class: 'stack' }, card('Add an employee', el('div', {}, el('div', { class: 'form' }, nameIn, emailIn, roleIn, el('button', { class: 'btn', text: 'Add', onclick: add })), note,
+      el('div', { class: 'help', text: 'Then send them the Kelvin app. They open it, click "Create your password", and use this same email. Only emails on this list can create an account.' })))),
+    pending.length ? el('div', { class: 'stack' }, card('Added, not joined yet', el('table', {}, el('tbody', {}, pending.map((i) => el('tr', {}, el('td', { text: i.full_name }), el('td', { class: 'muted', text: i.email }), el('td', { text: i.role }),
+      el('td', { class: 'num' }, el('button', { class: 'btn danger sm', text: 'Remove', onclick: async () => { check(await sb.from('invites').delete().eq('email', i.email)); render(); } })))))), { flush: true })) : null,
+    card('Team members', el('table', {}, el('thead', {}, el('tr', {}, ...['Name', 'Role', 'Tracking'].map((t) => el('th', { text: t })), el('th', {}))),
+      el('tbody', {}, people.map((p) => el('tr', {}, el('td', {}, personCell(p)), el('td', { text: p.role === 'admin' ? 'Admin' : 'Employee' }), el('td', {}, el('span', { class: 'pill' + (p.active ? ' on' : '') }, el('i'), p.active ? 'On' : 'Off')),
+        el('td', { class: 'num' }, p.id === me.id ? '' : el('button', { class: 'btn ghost sm', text: p.active ? 'Turn off' : 'Turn on', onclick: () => toggle(p) })))))), { flush: true }));
+}
+
+// ---------- Settings ----------
+async function cleanup(report) {
+  const s = check(await sb.from('settings').select('*').eq('id', 1))[0];
+  const cutoff = addDays(new Date(), -s.screenshot_keep_days).toISOString(); let n = 0;
+  for (let round = 0; round < (report ? 40 : 4); round++) {
+    const old = check(await sb.from('screenshots').select('id,path').lt('taken_at', cutoff).limit(200));
+    if (!old.length) break;
+    check(await sb.storage.from('screenshots').remove(old.map((o) => o.path)));
+    check(await sb.from('screenshots').delete().in('id', old.map((o) => o.id)));
+    n += old.length;
+  }
+  return n;
+}
+async function viewSettings() {
+  const s = check(await sb.from('settings').select('*').eq('id', 1))[0];
+  const count = (await sb.from('screenshots').select('id', { count: 'exact', head: true })).count || 0;
+  let logs = []; try { logs = check(await sb.from('client_log').select('*').order('at', { ascending: false }).limit(30)); } catch (_) {}
+  const nameOf = Object.fromEntries(people.map((p) => [p.id, p.full_name]));
+  const note = el('div', { class: 'msg' });
+  const opt = (vals, cur, unit) => vals.concat(vals.includes(cur) ? [] : [cur]).sort((a, b) => a - b).map((v) => el('option', { value: v, text: v + ' ' + unit, selected: v === cur }));
+  const shot = el('select', { id: 's-shot' }, opt([5, 10, 15, 20, 30], s.screenshot_interval_min, 'minutes'));
+  const idle = el('select', { id: 's-idle' }, opt([2, 3, 5, 10, 15], s.idle_threshold_min, 'minutes'));
+  const keep = el('select', { id: 's-keep' }, opt([7, 14, 30, 60, 90], s.screenshot_keep_days, 'days'));
+  const save = async () => {
+    const res = await sb.from('settings').update({ screenshot_interval_min: +shot.value, idle_threshold_min: +idle.value, screenshot_keep_days: +keep.value }).eq('id', 1);
+    note.className = 'msg ' + (res.error ? 'err' : 'ok'); note.textContent = res.error ? niceErr(res.error) : 'Saved. Each tracker picks this up within 10 minutes.';
+  };
+  const clean = async (e) => { e.target.disabled = true; note.className = 'msg'; note.textContent = 'Deleting old screenshots...';
+    try { const n = await cleanup(true); note.className = 'msg ok'; note.textContent = 'Deleted ' + n + ' old screenshots.'; } catch (err) { note.className = 'msg err'; note.textContent = niceErr(err); } e.target.disabled = false; };
+  const field = (id, text, control) => el('div', { class: 'field' }, el('label', { for: id, text }), control);
+  return el('div', { style: 'max-width:760px' }, head('Settings'),
+    el('div', { class: 'stack' }, card('Tracking', el('div', {}, field('s-shot', 'Take one random screenshot every', shot), field('s-idle', 'Count as idle after no mouse or keyboard for', idle), field('s-keep', 'Keep screenshots for', keep),
+      el('div', { class: 'help', text: count + ' screenshots stored now. Older ones are deleted when an admin opens this dashboard.' }),
+      el('div', { class: 'form', style: 'margin-top:16px' }, el('button', { class: 'btn', text: 'Save settings', onclick: save }), el('button', { class: 'btn ghost', text: 'Delete old screenshots now', onclick: clean })), note))),
+    card('Tracker problems', logs.length ? el('table', {}, el('thead', {}, el('tr', {}, ...['When', 'Employee', 'Version', 'Problem'].map((t) => el('th', { text: t })))),
+      el('tbody', {}, logs.map((l) => el('tr', {}, el('td', { text: new Date(l.at).toLocaleString(), style: 'white-space:nowrap' }), el('td', { text: nameOf[l.user_id] || 'Unknown' }), el('td', { text: l.app_version || '-' }), el('td', { text: l.message }))))) : el('div', { class: 'empty', text: 'No problems reported by any tracker.' }), { flush: true }));
+}
+
+boot();
+</script>
+</body>
+</html>
