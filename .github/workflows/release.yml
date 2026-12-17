@@ -24,7 +24,18 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
       - run: npm ci
-      # Builds Kelvin-Setup.exe and publishes it as a GitHub release. Installed apps update from there.
-      - run: npx electron-builder --win --x64 --publish always
+      - run: npx electron-builder --win --x64 --publish never
+      # Publishes Kelvin-Setup.exe as a GitHub release. Installed apps update from there.
+      - name: Publish release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          cd dist
+          ls -la Kelvin-Setup.exe Kelvin-Setup.exe.blockmap latest.yml
+          if gh release view "v$VER" >/dev/null 2>&1; then
+            gh release upload "v$VER" Kelvin-Setup.exe Kelvin-Setup.exe.blockmap latest.yml --clobber
+          else
+            gh release create "v$VER" Kelvin-Setup.exe Kelvin-Setup.exe.blockmap latest.yml --title "Kelvin $VER" --notes "Kelvin $VER" --latest
+          fi
