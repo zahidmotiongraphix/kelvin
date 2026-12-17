@@ -1,9 +1,10 @@
 name: Build and publish Kelvin
 
-# Runs when a version tag like v1.2.0 is pushed, or by hand from the Actions tab.
+# Runs when app/package.json changes on main (a new version number), or by hand from the Actions tab.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['app/package.json']
   workflow_dispatch:
 
 permissions:
