@@ -146,7 +146,20 @@ window.MG_CONFIG = { url: "https://xnzrtjwbtufxfymlmcgs.supabase.co", key: "sb_p
       <label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password">
       <button class="btn" id="l-btn">Log in</button>
       <p class="sub" style="margin:18px 0 0;text-align:center"><span id="l-swt">First time here?</span> <a class="link" id="l-sw">Create your account</a></p>
+      <p class="sub" style="margin:6px 0 0;text-align:center"><a class="link" id="l-forgot">Forgot password?</a></p>
       <p class="sub" style="margin:6px 0 0;text-align:center"><a class="link" id="l-reset">Change workspace</a></p>
+    </div>
+    <div id="a-forgot" class="hide">
+      <h1>Reset your password</h1><p class="sub">Enter your work email. We will send you a link to set a new password.</p>
+      <label for="f-email">Email</label><input id="f-email" type="email" autocomplete="username">
+      <button class="btn" id="f-btn">Send reset link</button>
+      <p class="sub" style="margin:18px 0 0;text-align:center"><a class="link" id="f-back">Back to log in</a></p>
+    </div>
+    <div id="a-newpass" class="hide">
+      <h1>Set a new password</h1><p class="sub">Choose a new password for your Kelvin account.</p>
+      <label for="n-pass">New password</label><input id="n-pass" type="password" autocomplete="new-password">
+      <label for="n-pass2">Repeat new password</label><input id="n-pass2" type="password" autocomplete="new-password">
+      <button class="btn" id="n-btn">Save new password</button>
     </div>
     <div class="msg" id="a-msg"></div>
   </div>
@@ -204,6 +217,7 @@ const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const ONLINE_MS = 3 * 60000;
 const ROLE = { admin: 'Admin', hr: 'HR', employee: 'Employee' };
 
+const HASH = location.hash || '', RECOVERY = /type=recovery/.test(HASH);
 let sb = null, me = null, people = [], tab = 'home', refreshTimer = null, createMode = false;
 const ui = { day: dayStr(new Date()), user: null, range: 7, shotUser: '', from: dayStr(addDays(new Date(), -6)), to: dayStr(new Date()) };
 
@@ -237,17 +251,45 @@ function getCfg() {
 }
 function showAuth(which) {
   $('app').classList.add('hide'); $('auth').classList.remove('hide');
-  $('a-setup').classList.toggle('hide', which !== 'setup'); $('a-login').classList.toggle('hide', which !== 'login');
+  for (const k of ['setup', 'login', 'forgot', 'newpass']) $('a-' + k).classList.toggle('hide', which !== k);
   const cfg = getCfg(); $('l-reset').parentNode.classList.toggle('hide', !!(cfg && cfg.fixed));
 }
 async function boot() {
   const cfg = getCfg();
   if (!cfg) return showAuth('setup');
   try { sb = supabase.createClient(cfg.url, cfg.key); } catch (e) { msg('The project URL or key looks wrong.', 'err'); return showAuth('setup'); }
+  if (RECOVERY) {
+    // arrived from the reset email: the link signs the person in just long enough to choose a new password
+    for (let i = 0; i < 20; i++) { const { data } = await sb.auth.getSession(); if (data && data.session) return showAuth('newpass'); await new Promise((r) => setTimeout(r, 250)); }
+    showAuth('login'); return msg('This reset link is no longer valid. Ask for a new one.', 'err');
+  }
   const { data } = await sb.auth.getSession();
   if (data && data.session) return enter();
   showAuth('login');
+  if (/error_code=otp_expired|error=access_denied/.test(HASH)) msg('This reset link is no longer valid. Ask for a new one.', 'err');
 }
+$('l-forgot').onclick = () => { $('f-email').value = $('l-email').value; msg(''); showAuth('forgot'); };
+$('f-back').onclick = () => { msg(''); showAuth('login'); };
+$('f-btn').onclick = async () => {
+  const email = $('f-email').value.trim().toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return msg('Enter your work email.', 'err');
+  $('f-btn').disabled = true; msg('Please wait...');
+  const res = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $('f-btn').disabled = false;
+  if (res.error) return msg(/rate limit|security purposes/i.test(res.error.message) ? 'Too many tries. Wait a few minutes and try again.' : niceErr(res.error), 'err');
+  msg('If this email has a Kelvin account, a reset link is on its way. Check your inbox and spam folder.', 'ok');
+};
+$('n-btn').onclick = async () => {
+  const a = $('n-pass').value, b = $('n-pass2').value;
+  if (a.length < 8) return msg('Use at least 8 characters.', 'err');
+  if (a !== b) return msg('The two passwords do not match.', 'err');
+  $('n-btn').disabled = true; msg('Please wait...');
+  const res = await sb.auth.updateUser({ password: a });
+  $('n-btn').disabled = false;
+  if (res.error) return msg(niceErr(res.error), 'err');
+  $('n-pass').value = ''; $('n-pass2').value = ''; msg('');
+  await enter();
+};
 $('cfg-save').onclick = () => {
   const url = $('cfg-url').value.trim().replace(/\/+$/, ''), key = $('cfg-key').value.trim();
   if (!/^https:\/\/.+/.test(url) || key.length < 20) return msg('Enter the project URL (starts with https://) and the key.', 'err');

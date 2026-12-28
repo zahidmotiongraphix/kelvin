@@ -540,6 +540,8 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 // ---------- messages from the window ----------
+ipcMain.handle('open-reset', () => { require('electron').shell.openExternal('https://kelvin.motiongraphix.io/'); return { ok: true }; });
+
 ipcMain.handle('get-state', () => publicState());
 
 ipcMain.handle('save-config', (_e, { url, key }) => {

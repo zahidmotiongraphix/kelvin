@@ -115,6 +115,7 @@ function setLoginMode(create) {
   $('login-note').textContent = '';
 }
 $('switch-link').addEventListener('click', () => setLoginMode(!createMode));
+$('forgot-link').addEventListener('click', () => window.tracker.openReset());
 
 async function doLogin() {
   if (busy) return;
