@@ -88,6 +88,7 @@ window.MG_CONFIG = { url: "https://xnzrtjwbtufxfymlmcgs.supabase.co", key: "sb_p
   .grid2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; } .grid2.even { grid-template-columns: 1fr 1fr; }
   @media (max-width: 1040px) { .grid2, .grid2.even { grid-template-columns: 1fr; } }
   .stack { display: grid; gap: 14px; margin-bottom: 14px; }
+  .stack > *, .grid2 > *, .kpis > * { min-width: 0; } .card > .cb { min-width: 0; }
 
   table { width: 100%; border-collapse: collapse; }
   th { text-align: left; color: var(--ink3); font-weight: 500; font-size: 12px; padding: 10px 12px; white-space: nowrap; }
@@ -114,6 +115,20 @@ window.MG_CONFIG = { url: "https://xnzrtjwbtufxfymlmcgs.supabase.co", key: "sb_p
   .lead .v { text-align: right; font-variant-numeric: tabular-nums; } .lead .v.m { color: var(--ink3); font-size: 13px; }
   .heat { display: grid; gap: 3px; align-items: center; min-width: max-content; } .heat .hn { font-size: 13px; padding-right: 10px; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
   .heat .hd { font-size: 10px; color: var(--ink3); text-align: center; } .heat .hc { width: 100%; min-width: 18px; height: 22px; border-radius: 5px; background: var(--sunk); cursor: pointer; } .heat .hc:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .sheet { display: grid; gap: 3px; align-items: center; min-width: max-content; }
+  .sheet .sn { font-size: 13px; padding-right: 12px; white-space: nowrap; display: flex; align-items: center; gap: 8px; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+  .sheet .sd { font-size: 10px; color: var(--ink3); text-align: center; line-height: 1.25; } .sheet .sd b { display: block; font-size: 11px; color: var(--ink2); font-weight: 500; } .sheet .sd.today b { color: var(--brand); font-weight: 700; }
+  .sheet .st { font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink2); padding: 0 4px; } .sheet .sth { font-size: 10px; color: var(--ink3); text-align: center; padding: 0 4px; }
+  .ac { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; font-weight: 700; border: 0; cursor: pointer; background: var(--sunk); color: var(--ink3); padding: 0; font-family: inherit; position: relative; }
+  .ac:hover { outline: 2px solid var(--ink); outline-offset: 1px; } .ac:disabled { cursor: default; outline: 0; opacity: .5; }
+  .ac.present { background: var(--good-soft); color: var(--good); } .ac.late { background: #fdf1e3; color: #b45309; } .ac.half { background: var(--brand-soft); color: var(--brand); }
+  .ac.absent { background: #fdeaea; color: var(--bad); } .ac.leave { background: #efe9ff; color: #6b4fd8; } .ac.manual::after { content: ""; position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+  .key { display: flex; gap: 12px; flex-wrap: wrap; color: var(--ink2); font-size: 12px; align-items: center; } .key span { display: inline-flex; align-items: center; gap: 6px; } .key .ac { width: 20px; height: 20px; font-size: 10px; cursor: default; pointer-events: none; display: inline-grid; flex: none; }
+  .modal { position: fixed; inset: 0; background: rgba(14,15,18,.45); z-index: 25; display: grid; place-items: center; padding: 20px; }
+  .modal > div { background: var(--surface); border-radius: 18px; padding: 24px; width: 100%; max-width: 400px; box-shadow: 0 20px 60px -20px rgba(0,0,0,.4); } .modal h3 { margin: 0 0 2px; font-size: 17px; letter-spacing: -.02em; } .modal select, .modal input { width: 100%; }
+  .req { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; } .req + .req { border-top: 1px solid var(--line); } .req .why { color: var(--ink2); font-size: 13px; margin-top: 2px; }
+  .pill.warn { background: #fdf1e3; color: #b45309; } .pill.warn i { background: #b45309; } .pill.bad { background: #fdeaea; color: var(--bad); } .pill.bad i { background: var(--bad); }
+  .checks { display: flex; gap: 6px; flex-wrap: wrap; } .checks label { margin: 0; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink); background: var(--sunk); border-radius: 8px; padding: 5px 9px; cursor: pointer; } .checks input { width: auto; padding: 0; }
   .scale { display: flex; align-items: center; gap: 4px; color: var(--ink3); font-size: 11px; } .scale i { width: 16px; height: 10px; border-radius: 3px; display: block; }
   .rank .n { display: flex; align-items: center; gap: 8px; } .rank .n span { overflow: hidden; text-overflow: ellipsis; }
   .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 99px; background: var(--sunk); color: var(--ink2); white-space: nowrap; }
@@ -213,6 +228,7 @@ const ICONS = {
   reports: 'M5 20V10M12 20V4M19 20v-7',
   team: 'M12 5v14M5 12h14',
   settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
+  calendar: 'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1ZM4 10h16M8 4v4M16 4v4M8.5 14.5l2 2 4-4',
 };
 // tiny DOM builder: every text goes in through textContent, so window titles can never inject HTML
 function el(tag, props, ...kids) {
@@ -250,7 +266,7 @@ const ROLE = { admin: 'Admin', hr: 'HR', employee: 'Employee' };
 
 const HASH = location.hash || '', RECOVERY = /type=recovery/.test(HASH);
 let sb = null, me = null, people = [], tab = 'home', refreshTimer = null, createMode = false;
-const ui = { day: dayStr(new Date()), user: null, range: 7, shotUser: '', from: dayStr(addDays(new Date(), -6)), to: dayStr(new Date()) };
+const ui = { month: dayStr(new Date()).slice(0, 7), day: dayStr(new Date()), user: null, range: 7, shotUser: '', from: dayStr(addDays(new Date(), -6)), to: dayStr(new Date()) };
 
 function msg(text, kind) { const m = $('a-msg'); m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); }
 function niceErr(e) {
@@ -366,7 +382,7 @@ async function enter() {
   await loadPeople();
   const isAdmin = me.role === 'admin', admin = isAdmin || me.role === 'hr'; // HR sees the whole team but not Settings
   const groups = admin
-    ? [['', [['home', 'Home', 'home'], ['today', 'Real-time', 'live']]], ['People', [['employees', 'Employees', 'people'], ['person', 'Employee detail', 'person']]],
+    ? [['', [['home', 'Home', 'home'], ['today', 'Real-time', 'live']]], ['People', [['employees', 'Employees', 'people'], ['person', 'Employee detail', 'person'], ['attendance', 'Attendance', 'calendar']]],
        ['Insights', [['shots', 'Screenshots', 'shots'], ['reports', 'Reports', 'reports']]], ['Workspace', isAdmin ? [['team', 'Team', 'team'], ['settings', 'Settings', 'settings']] : [['team', 'Team', 'team']]]]
     : [['', [['person', 'My activity', 'person']]]];
   $('nav').replaceChildren(...groups.flatMap(([g, items]) => [g ? el('div', { class: 'group', text: g }) : null,
@@ -387,7 +403,7 @@ async function render(quiet) {
   const seq = ++renderSeq, view = $('view');
   if (!quiet) view.replaceChildren(el('div', { class: 'empty', text: 'Loading...' }));
   try {
-    const node = await ({ home: viewHome, today: viewToday, employees: viewEmployees, person: viewPerson, shots: viewShots, reports: viewReports, team: viewTeam, settings: viewSettings })[tab]();
+    const node = await ({ home: viewHome, today: viewToday, employees: viewEmployees, person: viewPerson, attendance: viewAttendance, shots: viewShots, reports: viewReports, team: viewTeam, settings: viewSettings })[tab]();
     if (seq === renderSeq) view.replaceChildren(node);
   } catch (e) { if (seq === renderSeq) view.replaceChildren(el('div', { class: 'empty', text: 'Could not load: ' + niceErr(e) })); }
 }
@@ -587,6 +603,120 @@ async function viewPerson() {
     el('div', { class: 'stack' }, card('Last 14 days', days14 ? stackedBars(cols14, Math.max(3600, ...cols14.map((c) => c.a + c.i))) : el('div', { class: 'empty', text: 'No time tracked in the last 14 days.' }), { right: legend(days14 ? 'Worked ' + days14 + ' of 14 days' : null) })),
     el('div', { class: 'stack' }, card('Screenshots', list.length ? shotGrid(list, false) : el('div', { class: 'empty', text: 'No screenshots on this day.' }), { right: el('span', { class: 'muted', text: list.length + ' captured' }) })),
     card('Windows and pages', titleTable, { flush: true }));
+}
+
+// ---------- Attendance ----------
+const AT = { present: ['P', 'Present'], late: ['L', 'Late'], half: ['H', 'Half day'], absent: ['A', 'Absent'], leave: ['V', 'Leave'], off: ['–', 'Day off'], holiday: ['★', 'Holiday'], pending: ['…', 'Not in yet'], future: ['', ''], none: ['', 'Not on the team yet'] };
+const LEAVE_KIND = { casual: 'Casual leave', sick: 'Sick leave', annual: 'Annual leave', unpaid: 'Unpaid leave', other: 'Other' };
+const mins = (hhmm) => { const [h, m] = String(hhmm || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+// one day's status for one person, from the rules in Settings
+function dayStatus(p, k, ctx) {
+  const o = ctx.over[p.id + '|' + k];
+  if (o) return { code: o.status, manual: true, note: o.note };
+  const today = dayStr(new Date());
+  if (k > today) return { code: 'future' };
+  if (k < dayStr(new Date(p.created_at))) return { code: 'none' };
+  const rec = ctx.cell[p.id + '|' + k], dow = dayStart(k).getDay();
+  if (ctx.holi[k] && !rec) return { code: 'holiday', note: ctx.holi[k] };
+  if (ctx.leave.some((l) => l.user_id === p.id && l.status === 'approved' && l.from_day <= k && l.to_day >= k) && !rec) return { code: 'leave' };
+  if (!ctx.s.work_days.includes(dow) && !rec) return { code: 'off' };
+  if (!rec) { const n = new Date(); return { code: k === today && n.getHours() * 60 + n.getMinutes() < mins(ctx.s.shift_end) ? 'pending' : 'absent' }; }
+  const inAt = new Date(rec.first), inMin = inAt.getHours() * 60 + inAt.getMinutes(), tracked = rec.active + rec.idle;
+  const half = k < today && !ctx.s.short_days.includes(dow) && ctx.s.work_days.includes(dow) && tracked < ctx.s.half_day_under_hours * 3600;
+  const late = ctx.s.work_days.includes(dow) && inMin > mins(ctx.s.shift_start) + ctx.s.late_after_min;
+  return { code: half ? 'half' : late ? 'late' : 'present', rec, alsoLate: half && late };
+}
+async function viewAttendance() {
+  const [y, m] = ui.month.split('-').map(Number), from = new Date(y, m - 1, 1), to = new Date(y, m, 1), nDays = Math.round((to - from) / 864e5);
+  const first = dayStr(from), last = dayStr(addDays(to, -1)), isAdmin = me.role === 'admin', today = dayStr(new Date());
+  const [s, sessions, holidays, overrides, leave] = await Promise.all([
+    sb.from('settings').select('*').eq('id', 1).then(check).then((r) => r[0]),
+    fetchAll(() => sb.from('work_sessions').select('*').gte('started_at', from.toISOString()).lt('started_at', to.toISOString()).order('started_at')),
+    sb.from('holidays').select('*').order('day').then(check),
+    sb.from('attendance_overrides').select('*').gte('day', first).lte('day', last).then(check),
+    sb.from('leave_requests').select('*').order('created_at', { ascending: false }).limit(200).then(check),
+  ]);
+  const groups = {}; for (const x of sessions) { const k = x.user_id + '|' + dayStr(new Date(x.started_at)); (groups[k] = groups[k] || []).push(x); }
+  const ctx = { s, cell: Object.fromEntries(Object.entries(groups).map(([k, l]) => [k, sumDay(l)])), holi: Object.fromEntries(holidays.map((h) => [h.day, h.name])), over: Object.fromEntries(overrides.map((o) => [o.user_id + '|' + o.day, o])), leave };
+  const staff = people.filter((p) => p.active && p.role !== 'admin'), byId = Object.fromEntries(people.map((p) => [p.id, p]));
+  const days = []; for (let n = 0; n < nDays; n++) days.push(addDays(from, n));
+  const tot = { present: 0, late: 0, half: 0, absent: 0, leave: 0 };
+
+  const editDay = (p, k, st) => {
+    const sel = el('select', { 'aria-label': 'Status' }, el('option', { value: '', text: 'Automatic (follow the rules)' }), ['present', 'late', 'half', 'absent', 'leave', 'off'].map((c) => el('option', { value: c, text: AT[c][1], selected: st.manual && st.code === c })));
+    const note = el('input', { placeholder: 'Note (optional)', value: st.manual ? (st.note || '') : '', 'aria-label': 'Note' }), err = el('div', { class: 'msg' });
+    const close = () => box.remove();
+    const save = async () => {
+      const res = sel.value ? await sb.from('attendance_overrides').upsert({ user_id: p.id, day: k, status: sel.value, note: note.value.trim(), set_by: me.id, set_at: new Date().toISOString() })
+        : await sb.from('attendance_overrides').delete().eq('user_id', p.id).eq('day', k);
+      if (res.error) { err.className = 'msg err'; err.textContent = niceErr(res.error); return; }
+      close(); render(true);
+    };
+    const box = el('div', { class: 'modal', onclick: (e) => { if (e.target === box) close(); } }, el('div', {}, el('h3', { text: p.full_name }),
+      el('p', { class: 'sub', text: dayStart(k).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }) + (st.rec ? '  ·  in ' + clock(st.rec.first) + ', worked ' + hm(st.rec.active + st.rec.idle) : '') }),
+      el('label', { text: 'Mark this day as' }), sel, el('label', { text: 'Note' }), note, err,
+      el('div', { class: 'form', style: 'margin-top:18px' }, el('button', { class: 'btn', text: 'Save', onclick: save }), el('button', { class: 'btn ghost', text: 'Cancel', onclick: close }),
+        st.rec ? el('button', { class: 'btn ghost', text: 'Open this day', onclick: () => { close(); ui.user = p.id; ui.day = k; go('person'); } }) : null)));
+    document.body.append(box);
+  };
+
+  const rowsOut = [];
+  const sheet = el('div', { class: 'sheet', style: 'grid-template-columns:max-content repeat(' + nDays + ', 26px) repeat(5, max-content)' },
+    el('div'), days.map((dt) => el('div', { class: 'sd' + (dayStr(dt) === today ? ' today' : '') }, dt.toLocaleDateString([], { weekday: 'narrow' }), el('b', { text: dt.getDate() }))), ['P', 'L', 'H', 'A', 'V'].map((c) => el('div', { class: 'sth', text: c })),
+    staff.flatMap((p) => { const c = { present: 0, late: 0, half: 0, absent: 0, leave: 0 }, line = [p.full_name];
+      const cells = days.map((dt) => { const k = dayStr(dt), st = dayStatus(p, k, ctx); if (st.code in c) { c[st.code]++; tot[st.code]++; } line.push(AT[st.code][1]);
+        const b = el('button', { class: 'ac ' + st.code + (st.manual ? ' manual' : ''), text: AT[st.code][0], disabled: st.code === 'future' || st.code === 'none', 'aria-label': p.full_name + ' ' + k + ' ' + AT[st.code][1], onclick: () => editDay(p, k, st) });
+        if (AT[st.code][1]) tipOn(b, AT[st.code][1] + (st.alsoLate ? ', came late' : '') + (st.rec ? ':  in ' + clock(st.rec.first) + ', worked ' + hm(st.rec.active + st.rec.idle) : '') + (st.note ? '  ·  ' + st.note : '') + (st.manual ? '  (set by hand)' : '')); return b; });
+      rowsOut.push(line.concat([c.present, c.late, c.half, c.absent, c.leave]));
+      return [el('div', { class: 'sn' }, avatar(p, 'sm'), p.full_name), ...cells, ...['present', 'late', 'half', 'absent', 'leave'].map((x) => el('div', { class: 'st', text: c[x] || '·' }))]; }));
+  const worked = tot.present + tot.late + tot.half, due = worked + tot.absent;
+  const csv = () => { const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+    const lines = [['Employee', ...days.map((dt) => dayStr(dt)), 'Present', 'Late', 'Half day', 'Absent', 'Leave'].map(q).join(',')].concat(rowsOut.map((r) => r.map(q).join(',')));
+    const a = el('a', { href: URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })), download: 'kelvin-attendance-' + ui.month + '.csv' }); document.body.append(a); a.click(); a.remove(); };
+  const shift = (n) => { const x = new Date(y, m - 1 + n, 1); ui.month = dayStr(x).slice(0, 7); render(); };
+
+  // leave requests
+  const decide = async (r, status) => { check(await sb.from('leave_requests').update({ status, decided_by: me.id, decided_at: new Date().toISOString() }).eq('id', r.id)); render(true); };
+  const span = (r) => { const a = dayStart(r.from_day), b = dayStart(r.to_day), n = Math.round((b - a) / 864e5) + 1; const f = (x) => x.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }); return (n === 1 ? f(a) : f(a) + ' to ' + f(b)) + '  ·  ' + n + (n === 1 ? ' day' : ' days'); };
+  const reqRow = (r) => { const p = byId[r.user_id] || { id: r.user_id, full_name: 'Unknown', email: '' };
+    return el('div', { class: 'req' }, el('div', { class: 'person' }, avatar(p), el('div', { style: 'min-width:0' }, el('b', { text: p.full_name + '  ·  ' + (LEAVE_KIND[r.kind] || r.kind) }), el('span', { text: span(r) }), r.reason ? el('div', { class: 'why', text: r.reason }) : null)),
+      r.status === 'pending' ? el('div', { class: 'form' }, el('button', { class: 'btn sm', text: 'Approve', onclick: () => decide(r, 'approved') }), el('button', { class: 'btn danger sm', text: 'Reject', onclick: () => decide(r, 'rejected') }))
+        : el('div', { class: 'form' }, el('span', { class: 'pill ' + (r.status === 'approved' ? 'on' : 'bad') }, el('i'), r.status === 'approved' ? 'Approved' : 'Rejected'), el('button', { class: 'btn ghost sm', text: 'Undo', onclick: () => decide(r, 'pending') }))); };
+  const pending = leave.filter((r) => r.status === 'pending'), decided = leave.filter((r) => r.status !== 'pending').slice(0, 8);
+
+  // holidays
+  const hDay = el('input', { type: 'date', 'aria-label': 'Holiday date' }), hName = el('input', { placeholder: 'Holiday name', 'aria-label': 'Holiday name' }), hNote = el('div', { class: 'msg' });
+  const addHoliday = async () => { if (!hDay.value || !hName.value.trim()) { hNote.className = 'msg err'; hNote.textContent = 'Pick a date and enter a name.'; return; }
+    const res = await sb.from('holidays').upsert({ day: hDay.value, name: hName.value.trim() }); if (res.error) { hNote.className = 'msg err'; hNote.textContent = niceErr(res.error); return; } render(true); };
+  const upcoming = holidays.filter((h) => h.day >= dayStr(addDays(new Date(), -31)));
+
+  // rules (admin can edit, HR can read)
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], rNote = el('div', { class: 'msg' });
+  const tIn = (id, v) => el('input', { id, type: 'time', value: v, disabled: !isAdmin }), nIn = (id, v, min, max, step) => el('input', { id, type: 'number', value: v, min, max, step, disabled: !isAdmin, style: 'width:90px' });
+  const boxes = (name, picked) => el('div', { class: 'checks' }, DOW.map((n, i) => el('label', {}, el('input', { type: 'checkbox', name, value: i, checked: picked.includes(i), disabled: !isAdmin }), n)));
+  const f = { start: tIn('r-start', s.shift_start), end: tIn('r-end', s.shift_end), late: nIn('r-late', s.late_after_min, 0, 240, 5), half: nIn('r-half', s.half_day_under_hours, 0, 12, 0.5), work: boxes('r-work', s.work_days), short: boxes('r-short', s.short_days) };
+  const picked = (node) => [...node.querySelectorAll('input:checked')].map((x) => +x.value);
+  const saveRules = async () => { const res = await sb.from('settings').update({ shift_start: f.start.value, shift_end: f.end.value, late_after_min: +f.late.value, half_day_under_hours: +f.half.value, work_days: picked(f.work), short_days: picked(f.short) }).eq('id', 1);
+    if (res.error) { rNote.className = 'msg err'; rNote.textContent = niceErr(res.error); return; } render(true); };
+  const field = (text, control) => el('div', { class: 'field' }, el('label', { text }), control);
+
+  return el('div', {},
+    head('Attendance', from.toLocaleDateString([], { month: 'long', year: 'numeric' }) + '  ·  shift ' + s.shift_start + ' to ' + s.shift_end + ', late after ' + s.late_after_min + ' min',
+      el('button', { class: 'btn ghost', text: '‹', title: 'Previous month', onclick: () => shift(-1) }), el('input', { type: 'month', value: ui.month, max: today.slice(0, 7), 'aria-label': 'Month', onchange: (e) => { if (e.target.value) { ui.month = e.target.value; render(); } } }),
+      el('button', { class: 'btn ghost', text: '›', title: 'Next month', disabled: ui.month >= today.slice(0, 7), onclick: () => shift(1) }), el('button', { class: 'btn', text: 'Download CSV', onclick: csv })),
+    el('div', { class: 'kpis' }, kpi('Attendance rate', due ? Math.round(100 * worked / due) + '%' : '-', 'Days worked out of days due', '📈'), kpi('On time', String(tot.present), 'Present days', '✅'), kpi('Late', String(tot.late), 'After ' + s.late_after_min + ' min', '⏰'),
+      kpi('Absent', String(tot.absent), 'No clock in', '🚫'), kpi('Leave requests', String(pending.length), 'Waiting for a decision', '📝')),
+    pending.length ? el('div', { class: 'stack' }, card('Leave requests to decide', el('div', {}, pending.map(reqRow)))) : null,
+    el('div', { class: 'stack' }, card('Monthly sheet', staff.length ? el('div', {}, el('div', { class: 'scroll', style: 'padding-bottom:6px' }, sheet),
+      el('div', { class: 'key', style: 'margin-top:14px' }, ['present', 'late', 'half', 'absent', 'leave', 'holiday', 'off'].map((c) => el('span', {}, el('span', { class: 'ac ' + c, text: AT[c][0] }), AT[c][1])), el('span', { class: 'muted', text: 'Click a day to fix it by hand. A dot marks a hand-set day.' })))
+      : el('div', { class: 'empty', text: 'No employees yet. Add them in Team.' }))),
+    el('div', { class: 'grid2 even' },
+      card('Holidays', el('div', {}, el('div', { class: 'form' }, hDay, hName, el('button', { class: 'btn', text: 'Add', onclick: addHoliday })), hNote,
+        upcoming.length ? el('table', { style: 'margin-top:6px' }, el('tbody', {}, upcoming.map((h) => el('tr', {}, el('td', { text: dayStart(h.day).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) }), el('td', { text: h.name }),
+          el('td', { class: 'num' }, el('button', { class: 'btn danger sm', text: 'Remove', onclick: async () => { check(await sb.from('holidays').delete().eq('day', h.day)); render(true); } })))))) : el('div', { class: 'empty', text: 'No holidays added yet.' }))),
+      card('Recent leave decisions', decided.length ? el('div', {}, decided.map(reqRow)) : el('div', { class: 'empty', text: 'No leave decided yet. Employees ask for leave in the Kelvin app.' }))),
+    card('Attendance rules', el('div', {}, field('Shift starts at', f.start), field('Shift ends at', f.end), field('Late after this many minutes', f.late), field('Half day if worked less than (hours)', f.half), field('Working days', f.work), field('Short days (no half-day mark)', f.short),
+      isAdmin ? el('div', { class: 'form', style: 'margin-top:16px' }, el('button', { class: 'btn', text: 'Save rules', onclick: saveRules })) : el('div', { class: 'help', text: 'Only an admin can change these rules.' }), rNote)));
 }
 
 // ---------- Screenshots ----------

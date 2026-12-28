@@ -461,7 +461,7 @@ function iconPath(name) { return path.join(__dirname, '..', 'assets', name); }
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 400, height: 640, resizable: false, maximizable: false, fullscreenable: false,
+    width: 400, height: 660, resizable: false, maximizable: false, fullscreenable: false,
     show: false, title: 'Kelvin', icon: iconPath('icon.png'), backgroundColor: '#f6f6f4',
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
@@ -599,6 +599,27 @@ ipcMain.handle('clockout', async () => {
     push();
     return { ok: true };
   } catch (e) { return { ok: false, error: 'Could not clock out. Check your internet and try again.' }; }
+});
+
+ipcMain.handle('leave-list', async () => {
+  try {
+    const rows = await api.rest('GET', 'leave_requests?user_id=eq.' + api.session.user.id + '&select=id,from_day,to_day,kind,reason,status,created_at&order=created_at.desc&limit=20');
+    return { ok: true, rows: rows || [] };
+  } catch (e) { return { ok: false, error: 'Could not load your leave requests. Check your internet.' }; }
+});
+ipcMain.handle('leave-create', async (_e, { from, to, kind, reason }) => {
+  try {
+    const ok = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
+    if (!ok(from) || !ok(to)) return { ok: false, error: 'Pick the first and last day.' };
+    if (to < from) return { ok: false, error: 'The last day is before the first day.' };
+    if (!['casual', 'sick', 'annual', 'unpaid', 'other'].includes(kind)) kind = 'other';
+    await api.rest('POST', 'leave_requests', { user_id: api.session.user.id, from_day: from, to_day: to, kind, reason: String(reason || '').slice(0, 300) }, 'return=minimal');
+    return { ok: true };
+  } catch (e) { return { ok: false, error: 'Could not send the request. Check your internet and try again.' }; }
+});
+ipcMain.handle('leave-cancel', async (_e, id) => {
+  try { await api.rest('DELETE', 'leave_requests?id=eq.' + Number(id) + '&status=eq.pending', undefined, 'return=minimal'); return { ok: true }; }
+  catch (e) { return { ok: false, error: 'Could not cancel the request.' }; }
 });
 
 ipcMain.handle('report', async () => {

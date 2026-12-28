@@ -71,10 +71,45 @@ function showPane(name) {
   pane = name;
   $('tab-timer').classList.toggle('on', name === 'timer');
   $('tab-report').classList.toggle('on', name === 'report');
+  $('tab-leave').classList.toggle('on', name === 'leave');
   $('p-timer').hidden = name !== 'timer';
   $('p-report').hidden = name !== 'report';
+  $('p-leave').hidden = name !== 'leave';
   if (name === 'report') loadReport();
+  if (name === 'leave') loadLeave();
 }
+$('tab-leave').addEventListener('click', () => showPane('leave'));
+
+// ---------- leave requests ----------
+const KINDS = { casual: 'Casual leave', sick: 'Sick leave', annual: 'Annual leave', unpaid: 'Unpaid leave', other: 'Other' };
+function dayLabel(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }); }
+async function loadLeave() {
+  const box = $('lv-rows');
+  const res = await window.tracker.leaveList();
+  if (!res.ok) { box.replaceChildren(div('rrow none', res.error)); return; }
+  if (!res.rows.length) { box.replaceChildren(div('rrow none', 'No leave requests yet.')); return; }
+  box.replaceChildren(...res.rows.map((r) => {
+    const row = document.createElement('div'); row.className = 'rrow';
+    const tag = document.createElement('span'); tag.className = 'tag ' + r.status; tag.textContent = r.status === 'pending' ? 'Waiting' : r.status === 'approved' ? 'Approved' : 'Rejected';
+    const right = div('h', ''); right.append(tag);
+    row.append(div('d', r.from_day === r.to_day ? dayLabel(r.from_day) : dayLabel(r.from_day) + ' to ' + dayLabel(r.to_day)), right, div('s', KINDS[r.kind] || r.kind));
+    const act = div('s r', '');
+    if (r.status === 'pending') { const b = document.createElement('button'); b.className = 'link'; b.textContent = 'Cancel'; b.addEventListener('click', async () => { await window.tracker.leaveCancel(r.id); loadLeave(); }); act.append(b); }
+    row.append(act);
+    return row;
+  }));
+}
+$('lv-send').addEventListener('click', async () => {
+  const note = $('lv-note'), btn = $('lv-send');
+  const from = $('lv-from').value, to = $('lv-to').value || from;
+  btn.disabled = true; note.className = 'note'; note.textContent = 'Sending...';
+  const res = await window.tracker.leaveCreate({ from, to, kind: $('lv-kind').value, reason: $('lv-reason').value });
+  btn.disabled = false;
+  if (!res.ok) { note.className = 'note err'; note.textContent = res.error; return; }
+  note.className = 'note ok'; note.textContent = 'Request sent. HR will approve or reject it.';
+  $('lv-from').value = ''; $('lv-to').value = ''; $('lv-reason').value = '';
+  loadLeave();
+});
 $('tab-timer').addEventListener('click', () => showPane('timer'));
 $('tab-report').addEventListener('click', () => showPane('report'));
 

@@ -52,6 +52,13 @@
   .tabs button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(20,22,26,.10); }
   .pane { display: flex; flex-direction: column; min-height: 0; } .pane[hidden] { display: none; }
   #p-report { flex: 1; } #p-report .panel { overflow-y: auto; max-height: 100%; }
+  #p-leave { flex: 1; overflow-y: auto; margin: 0 -6px; padding: 0 6px 6px; } #p-leave label { margin-top: 10px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .two label { margin-top: 0 !important; }
+  select { width: 100%; background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; color: var(--ink); padding: 10px 38px 10px 12px; font: inherit; outline: none; appearance: none; -webkit-appearance: none; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6068' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; background-size: 15px; }
+  select:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(20,22,26,.07); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--sunk); color: var(--ink2); }
+  .tag.approved { background: var(--good-soft); color: var(--good); } .tag.rejected { background: #fdeaea; color: var(--bad); } .tag.pending { background: var(--warn-soft); color: var(--warn); }
   .actions { display: flex; gap: 10px; } .actions .big { flex: 1; }
   button.big.pause { background: var(--surface); color: var(--ink); border-color: var(--line2); } button.big.pause:hover { background: var(--sunk); opacity: 1; }
   button.big.out { background: var(--surface); color: var(--bad); border-color: var(--line2); } button.big.out:hover { background: #fdf3f3; opacity: 1; }
@@ -104,7 +111,7 @@
   </section>
 
   <section class="view" id="v-main">
-    <div class="tabs" role="tablist"><button id="tab-timer" class="on">Timer</button><button id="tab-report">My report</button></div>
+    <div class="tabs" role="tablist"><button id="tab-timer" class="on">Timer</button><button id="tab-report">My report</button><button id="tab-leave">Leave</button></div>
     <div id="p-timer" class="pane">
       <div class="panel">
         <div class="hello" id="hello"></div>
@@ -126,6 +133,17 @@
         <div class="rhead"><span>Last 7 days</span><b id="rep-total"></b></div>
         <div id="rep-rows"></div>
       </div>
+    </div>
+    <div id="p-leave" class="pane" hidden>
+      <div class="panel" style="padding:18px 18px 16px">
+        <div class="two"><div><label for="lv-from">First day</label><input id="lv-from" type="date"></div><div><label for="lv-to">Last day</label><input id="lv-to" type="date"></div></div>
+        <label for="lv-kind">Type</label>
+        <select id="lv-kind"><option value="casual">Casual leave</option><option value="sick">Sick leave</option><option value="annual">Annual leave</option><option value="unpaid">Unpaid leave</option><option value="other">Other</option></select>
+        <label for="lv-reason">Reason (optional)</label><input id="lv-reason" maxlength="300">
+        <button class="primary" id="lv-send" style="margin-top:14px">Ask for leave</button>
+        <div class="note" id="lv-note" style="margin-top:8px;min-height:0"></div>
+      </div>
+      <div class="panel flush" style="margin-top:12px"><div class="rhead"><span>My requests</span></div><div id="lv-rows"></div></div>
     </div>
     <div class="foot">
       <div class="sync"><b id="r-sync">Not synced yet</b><button class="link" id="logout" hidden>Log out</button></div>

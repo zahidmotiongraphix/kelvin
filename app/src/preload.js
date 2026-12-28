@@ -9,5 +9,8 @@ contextBridge.exposeInMainWorld('tracker', {
   clockOut: () => ipcRenderer.invoke('clockout'),
   report: () => ipcRenderer.invoke('report'),
   openReset: () => ipcRenderer.invoke('open-reset'),
+  leaveList: () => ipcRenderer.invoke('leave-list'),
+  leaveCreate: (data) => ipcRenderer.invoke('leave-create', data),
+  leaveCancel: (id) => ipcRenderer.invoke('leave-cancel', id),
   onState: (fn) => ipcRenderer.on('state', (_e, s) => fn(s)),
 });

@@ -1,7 +1,7 @@
 {
   "name": "kelvin",
   "productName": "Kelvin",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "description": "Time tracking for the Motion Graphix team",
   "author": "Motion Graphix",
   "main": "src/main.js",

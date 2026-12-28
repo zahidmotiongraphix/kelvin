@@ -288,3 +288,67 @@ create policy invites_hr_update on public.invites for update to authenticated
   using (public.can_view_all() and role = 'employee') with check (role = 'employee');
 drop policy if exists invites_hr_delete on public.invites;
 create policy invites_hr_delete on public.invites for delete to authenticated using (public.can_view_all() and role = 'employee');
+
+-- 13. Attendance: shift rules, holidays, manual fixes, leave requests
+alter table public.settings add column if not exists shift_start text not null default '11:00';
+alter table public.settings add column if not exists shift_end text not null default '20:00';
+alter table public.settings add column if not exists late_after_min int not null default 30;
+alter table public.settings add column if not exists half_day_under_hours numeric not null default 4;
+alter table public.settings add column if not exists work_days int[] not null default '{1,2,3,4,5,6}';
+alter table public.settings add column if not exists short_days int[] not null default '{5}';
+
+create table if not exists public.holidays (
+  day date primary key,
+  name text not null,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.attendance_overrides (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  day date not null,
+  status text not null check (status in ('present','late','half','absent','leave','off')),
+  note text not null default '',
+  set_by uuid references public.profiles(id) on delete set null,
+  set_at timestamptz not null default now(),
+  primary key (user_id, day)
+);
+create table if not exists public.leave_requests (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  from_day date not null,
+  to_day date not null,
+  kind text not null default 'casual' check (kind in ('casual','sick','annual','unpaid','other')),
+  reason text not null default '',
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  decided_by uuid references public.profiles(id) on delete set null,
+  decided_at timestamptz,
+  created_at timestamptz not null default now(),
+  check (to_day >= from_day)
+);
+create index if not exists leave_requests_user on public.leave_requests (user_id, from_day);
+
+alter table public.holidays enable row level security;
+alter table public.attendance_overrides enable row level security;
+alter table public.leave_requests enable row level security;
+
+drop policy if exists holidays_read on public.holidays;
+create policy holidays_read on public.holidays for select to authenticated using (true);
+drop policy if exists holidays_manage on public.holidays;
+create policy holidays_manage on public.holidays for all to authenticated using (public.can_view_all()) with check (public.can_view_all());
+
+drop policy if exists overrides_read on public.attendance_overrides;
+create policy overrides_read on public.attendance_overrides for select to authenticated using (user_id = auth.uid() or public.can_view_all());
+drop policy if exists overrides_manage on public.attendance_overrides;
+create policy overrides_manage on public.attendance_overrides for all to authenticated using (public.can_view_all()) with check (public.can_view_all());
+
+drop policy if exists leave_read on public.leave_requests;
+create policy leave_read on public.leave_requests for select to authenticated using (user_id = auth.uid() or public.can_view_all());
+drop policy if exists leave_request on public.leave_requests;
+create policy leave_request on public.leave_requests for insert to authenticated
+  with check (user_id = auth.uid() and status = 'pending' and decided_by is null and public.is_active_member());
+drop policy if exists leave_cancel on public.leave_requests;
+create policy leave_cancel on public.leave_requests for delete to authenticated using (user_id = auth.uid() and status = 'pending');
+drop policy if exists leave_decide on public.leave_requests;
+create policy leave_decide on public.leave_requests for update to authenticated using (public.can_view_all()) with check (public.can_view_all());
+
+grant select, insert, update, delete on public.holidays, public.attendance_overrides, public.leave_requests to authenticated;
+revoke all on public.holidays, public.attendance_overrides, public.leave_requests from anon;
