@@ -41,6 +41,10 @@ window.MG_CONFIG = { url: "https://xnzrtjwbtufxfymlmcgs.supabase.co", key: "sb_p
   label { display: block; color: var(--ink2); font-size: 12px; font-weight: 500; margin: 14px 0 6px; }
   input, select { background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; padding: 9px 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
   input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(20,22,26,.07); }
+  select { appearance: none; -webkit-appearance: none; padding-right: 38px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6068' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 13px center; background-size: 15px; }
+  input[type=date] { padding-right: 10px; }
   .auth input { width: 100%; }
   .btn { background: var(--ink); color: #fff; border: 1px solid var(--ink); border-radius: 10px; padding: 9px 15px; font-weight: 500; cursor: pointer; transition: opacity .15s, background .15s; white-space: nowrap; }
   .btn:hover { opacity: .88; }
@@ -80,7 +84,7 @@ window.MG_CONFIG = { url: "https://xnzrtjwbtufxfymlmcgs.supabase.co", key: "sb_p
   .card > .cb { padding: 16px 20px 20px; }
   .card > .cb.flush { padding: 8px 8px 8px; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 14px; }
-  .kpi { padding: 18px 20px; } .kpi .k { color: var(--ink2); font-size: 13px; } .kpi .v { font-size: 28px; font-weight: 600; letter-spacing: -.03em; margin-top: 6px; font-variant-numeric: tabular-nums; } .kpi .s { color: var(--ink3); font-size: 12px; margin-top: 2px; }
+  .kpi { padding: 18px 20px; } .kpi .k { color: var(--ink2); font-size: 13px; } .kpi .v { font-size: 24px; font-weight: 600; letter-spacing: -.03em; margin-top: 6px; font-variant-numeric: tabular-nums; } .kpi .s { color: var(--ink3); font-size: 12px; margin-top: 2px; }
   .grid2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; } .grid2.even { grid-template-columns: 1fr 1fr; }
   @media (max-width: 1040px) { .grid2, .grid2.even { grid-template-columns: 1fr; } }
   .stack { display: grid; gap: 14px; margin-bottom: 14px; }
@@ -92,7 +96,26 @@ window.MG_CONFIG = { url: "https://xnzrtjwbtufxfymlmcgs.supabase.co", key: "sb_p
   tr.click { cursor: pointer; } tr.click:hover td { background: #fafaf8; }
   .scroll { overflow-x: auto; }
   .person { display: flex; align-items: center; gap: 11px; } .person b { font-weight: 600; display: block; } .person span { color: var(--ink3); font-size: 12px; }
-  .av { width: 32px; height: 32px; border-radius: 50%; background: var(--sunk); border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink2); flex: none; }
+  .av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; line-height: 1; flex: none; box-shadow: inset 0 0 0 1px rgba(20,22,26,.06); }
+  .av.lg { width: 64px; height: 64px; font-size: 34px; } .av.sm { width: 26px; height: 26px; font-size: 14px; }
+  .chip { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; background: var(--sunk); flex: none; }
+  .kpi { display: flex; gap: 14px; align-items: flex-start; } .kpi > div:last-child { min-width: 0; }
+  .hero { display: flex; align-items: center; gap: 18px; padding: 20px 22px; margin-bottom: 14px; flex-wrap: wrap; }
+  .hero .who2 { flex: 1; min-width: 180px; } .hero .who2 b { font-size: 20px; font-weight: 600; letter-spacing: -.02em; display: block; } .hero .who2 span { color: var(--ink2); font-size: 13px; }
+  .hero .tags { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .ring { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .ring > div { width: 64px; height: 64px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; text-align: center; line-height: 1.1; }
+  .ring b { font-size: 17px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .ring small { display: block; font-size: 10px; color: var(--ink3); }
+  .dayline { position: relative; height: 14px; border-radius: 7px; background: var(--sunk); overflow: hidden; } .dayline i { position: absolute; top: 0; bottom: 0; background: var(--active); border-radius: 3px; min-width: 3px; }
+  .daylabels { display: flex; justify-content: space-between; color: var(--ink3); font-size: 11px; margin: 6px 0 2px; }
+  .lead { display: grid; grid-template-columns: 26px minmax(0, 190px) minmax(80px, 1fr) 76px 52px; gap: 12px; align-items: center; padding: 10px 0; } .lead + .lead { border-top: 1px solid var(--line); }
+  .lead .medal { font-size: 18px; text-align: center; color: var(--ink3); font-variant-numeric: tabular-nums; font-size: 13px; } .lead .medal.top { font-size: 19px; }
+  .lead .track { display: flex; gap: 2px; height: 10px; } .lead .track i { display: block; height: 100%; } .lead .track i:first-child { background: var(--active); border-radius: 5px 0 0 5px; } .lead .track i:last-child { background: var(--idle); border-radius: 0 5px 5px 0; } .lead .track i:only-child { border-radius: 5px; }
+  .lead .v { text-align: right; font-variant-numeric: tabular-nums; } .lead .v.m { color: var(--ink3); font-size: 13px; }
+  .heat { display: grid; gap: 3px; align-items: center; min-width: max-content; } .heat .hn { font-size: 13px; padding-right: 10px; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  .heat .hd { font-size: 10px; color: var(--ink3); text-align: center; } .heat .hc { width: 100%; min-width: 18px; height: 22px; border-radius: 5px; background: var(--sunk); cursor: pointer; } .heat .hc:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .scale { display: flex; align-items: center; gap: 4px; color: var(--ink3); font-size: 11px; } .scale i { width: 16px; height: 10px; border-radius: 3px; display: block; }
+  .rank .n { display: flex; align-items: center; gap: 8px; } .rank .n span { overflow: hidden; text-overflow: ellipsis; }
   .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 99px; background: var(--sunk); color: var(--ink2); white-space: nowrap; }
   .pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink3); }
   .pill.on { background: var(--good-soft); color: var(--good); } .pill.on i { background: var(--good); }
@@ -111,7 +134,7 @@ window.MG_CONFIG = { url: "https://xnzrtjwbtufxfymlmcgs.supabase.co", key: "sb_p
   .tip { position: fixed; z-index: 30; pointer-events: none; background: var(--ink); color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
   .rank { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(60px, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; }
   .rank + .rank { border-top: 1px solid var(--line); }
-  .rank .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank .n { overflow: hidden; white-space: nowrap; }
   .rank .t { height: 6px; border-radius: 3px; background: var(--sunk); } .rank .t i { display: block; height: 100%; border-radius: 3px; background: var(--active); min-width: 3px; }
   .rank .v { font-variant-numeric: tabular-nums; color: var(--ink2); font-size: 13px; }
   .live { display: grid; grid-template-columns: 1fr 1fr; } .live > div { padding: 16px 20px; } .live > div:nth-child(odd) { border-right: 1px solid var(--line); } .live > div:nth-child(n+3) { border-top: 1px solid var(--line); }
@@ -212,7 +235,15 @@ const dayStr = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(
 const dayStart = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const pct = (a, i) => (a + i) > 0 ? Math.round(100 * a / (a + i)) + '%' : '-';
-const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const FACES = ['🦊', '🐼', '🐨', '🦁', '🐯', '🐸', '🐵', '🦉', '🐧', '🦄', '🐙', '🦋', '🐝', '🐢', '🦜', '🐬', '🦔', '🐳', '🦩', '🐿️'];
+const TINTS = ['#ffe8d6', '#e3f0ff', '#e6f7e9', '#fdeaf1', '#efe9ff', '#fff4cf', '#dff5f3', '#fbe6e0'];
+function hash(s) { let h = 2166136261; for (const c of String(s || '')) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; }
+// every person gets the same friendly animal each time, picked from their id
+function avatar(p, size) { const h = hash(p && (p.id || p.email || p.full_name)); return el('span', { class: 'av' + (size ? ' ' + size : ''), style: 'background:' + TINTS[h % TINTS.length], title: p && p.full_name, text: FACES[(h >>> 8) % FACES.length] }); }
+const APP_ICONS = [[/after effects/i, '🎬'], [/premiere|davinci|media encoder/i, '🎞️'], [/illustrator|photoshop|figma|canva|sketch/i, '🎨'], [/chrome|edge|firefox|brave|opera|safari/i, '🌐'], [/slack|teams|whatsapp|telegram|discord|skype/i, '💬'], [/zoom|meet/i, '📹'], [/explorer|finder|files/i, '📁'], [/word|docs|notepad|notion|onenote/i, '📝'], [/excel|sheets/i, '📊'], [/powerpoint|slides|keynote/i, '📽️'], [/code|studio|terminal|powershell|cmd/i, '💻'], [/spotify|music|vlc|player/i, '🎧'], [/mail|outlook|gmail/i, '✉️'], [/kelvin/i, '🧪']];
+const appIcon = (name) => (APP_ICONS.find(([re]) => re.test(name || '')) || [0, '🧩'])[1];
+function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+const heatColor = (sec) => { const t = Math.min(1, sec / (8 * 3600)); return sec <= 0 ? '' : 'background:rgba(37,125,224,' + (0.16 + 0.84 * t).toFixed(2) + ')'; };
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const ONLINE_MS = 3 * 60000;
 const ROLE = { admin: 'Admin', hr: 'HR', employee: 'Employee' };
@@ -331,7 +362,7 @@ async function enter() {
     me = rows[0];
   } catch (e) { await sb.auth.signOut(); showAuth('login'); return msg(niceErr(e), 'err'); }
   $('auth').classList.add('hide'); $('app').classList.remove('hide');
-  $('who').textContent = me.full_name; $('who-role').textContent = ROLE[me.role] || 'Employee'; $('me-av').textContent = initials(me.full_name);
+  $('who').textContent = me.full_name; $('who-role').textContent = ROLE[me.role] || 'Employee'; $('me-av').replaceWith(Object.assign(avatar(me), { id: 'me-av' }));
   await loadPeople();
   const isAdmin = me.role === 'admin', admin = isAdmin || me.role === 'hr'; // HR sees the whole team but not Settings
   const groups = admin
@@ -377,15 +408,15 @@ function sumDay(sessions) {
 function dateInput(value, onchange) { return el('input', { type: 'date', value, max: dayStr(new Date()), onchange: (e) => { if (e.target.value) onchange(e.target.value); } }); }
 function head(title, sub, ...right) { return el('div', { class: 'head' }, el('h1', {}, title, sub ? el('small', { text: sub }) : null), ...right); }
 function card(title, body, opts) { opts = opts || {}; return el('div', { class: 'card' + (opts.cls ? ' ' + opts.cls : '') }, title ? el('div', { class: 'ct' }, el('h2', { text: title }), opts.right) : null, el('div', { class: 'cb' + (opts.flush ? ' flush scroll' : '') }, body)); }
-function kpi(k, v, s) { return el('div', { class: 'card kpi' }, el('div', { class: 'k', text: k }), el('div', { class: 'v', text: v }), s ? el('div', { class: 's', text: s }) : null); }
-function personCell(p) { return el('div', { class: 'person' }, el('span', { class: 'av', text: initials(p.full_name) }), el('div', {}, el('b', { text: p.full_name }), el('span', { text: p.email }))); }
+function kpi(k, v, s, icon) { return el('div', { class: 'card kpi' }, icon ? el('span', { class: 'chip', text: icon }) : null, el('div', {}, el('div', { class: 'k', text: k }), el('div', { class: 'v', text: v }), s ? el('div', { class: 's', text: s }) : null)); }
+function personCell(p) { return el('div', { class: 'person' }, avatar(p), el('div', {}, el('b', { text: p.full_name }), el('span', { text: p.email }))); }
 function statusPill(d) { return el('span', { class: 'pill' + (d.online ? ' on' : '') }, el('i'), d.online ? 'Working now' : (!d.first ? 'Not clocked in' : (d.out ? 'Clocked out' : 'On break'))); }
 function outTime(d, isToday) { return d.online ? 'Now' : (!d.first ? '-' : (d.out || !isToday ? clock(d.last) : 'On break')); }
 function legend(note) { return el('div', { class: 'legend' }, el('span', {}, el('i', { style: 'background:var(--active)' }), 'Active'), el('span', {}, el('i', { style: 'background:var(--idle)' }), 'Idle'), note ? el('span', { class: 'muted', text: note }) : null); }
 function rankList(rows, empty) { // rows: [{name, seconds}]
   if (!rows.length) return el('div', { class: 'empty', text: empty });
   const max = rows[0].seconds || 1;
-  return el('div', {}, rows.map((r) => el('div', { class: 'rank' }, el('div', { class: 'n', text: r.name, title: r.name }), el('div', { class: 't' }, el('i', { style: 'width:' + (100 * r.seconds / max) + '%' })), el('div', { class: 'v', text: hm(r.seconds) }))));
+  return el('div', {}, rows.map((r) => el('div', { class: 'rank' }, el('div', { class: 'n', title: r.name }, r.icon || null, el('span', { text: r.name })), el('div', { class: 't' }, el('i', { style: 'width:' + (100 * r.seconds / max) + '%' })), el('div', { class: 'v', text: hm(r.seconds) }))));
 }
 function stackedBars(cols, full) { // cols: [{label, a, i, tip}], full = seconds for a full-height bar
   return el('div', {}, el('div', { class: 'bars' }, cols.map((c) => {
@@ -445,17 +476,18 @@ async function viewHome() {
   const workedToday = new Set(todaySess.map((s) => s.user_id)), onlineNow = new Set(todaySess.filter(isOnline).map((s) => s.user_id));
   const tA = todaySess.reduce((a, s) => a + s.active_seconds, 0);
   const name = Object.fromEntries(people.map((p) => [p.id, p.full_name]));
-  const top = Object.entries(byUser).map(([id, seconds]) => ({ name: name[id] || 'Unknown', seconds })).sort((a, b) => b.seconds - a.seconds).slice(0, 7);
+  const byId = Object.fromEntries(people.map((p) => [p.id, p]));
+  const top = Object.entries(byUser).map(([id, seconds]) => ({ name: name[id] || 'Unknown', seconds, icon: avatar(byId[id] || { id }, 'sm') })).sort((a, b) => b.seconds - a.seconds).slice(0, 7);
   const seg = el('div', { class: 'seg' }, [7, 14, 30].map((n) => el('button', { class: ui.range === n ? 'on' : '', text: 'Last ' + n + ' days', onclick: () => { ui.range = n; render(); } })));
   const live = (k, v, of) => el('div', {}, el('div', { class: 'k', text: k }), el('div', { class: 'v' }, v, of != null ? el('small', { text: ' / ' + of }) : null));
   return el('div', {},
-    head('Hello, ' + me.full_name.split(' ')[0], from.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' to ' + today.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }), seg),
-    el('div', { class: 'kpis' }, kpi('Daily average work time', personDays.size ? hm(A / personDays.size) : '0h 00m', 'Active time per person per day'), kpi('Total active time', hm(A)), kpi('Total idle time', hm(I)), kpi('Activity', pct(A, I), 'Active share of tracked time')),
+    head(greeting() + ', ' + me.full_name.split(' ')[0] + ' 👋', from.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' to ' + today.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }), seg),
+    el('div', { class: 'kpis' }, kpi('Daily average work time', personDays.size ? hm(A / personDays.size) : '0h 00m', 'Active time per person per day', '⏱️'), kpi('Total active time', hm(A), null, '✅'), kpi('Total idle time', hm(I), null, '☕'), kpi('Activity', pct(A, I), 'Active share of tracked time', '⚡')),
     el('div', { class: 'stack' }, card('Work time trend', cols.some((c) => c.a + c.i) ? stackedBars(cols, full) : el('div', { class: 'empty', text: 'No time tracked in this period yet.' }), { right: legend('Team hours per day') })),
     el('div', { class: 'grid2 even' },
       el('div', { class: 'card' }, el('div', { class: 'ct', style: 'padding-bottom:14px;border-bottom:1px solid var(--line)' }, el('h2', { text: 'Real-time' }), el('span', { class: 'pill on' }, el('i'), 'Live')),
         el('div', { class: 'live' }, live('Working now', onlineNow.size), live('Worked today', workedToday.size, staff.length), live('Active time today', hm(tA)), live('Not started today', Math.max(0, staff.length - workedToday.size)))),
-      card('Most used apps', rankList(apps.slice(0, 7).map((a) => ({ name: a.app, seconds: a.seconds })), 'No app data in this period.'))),
+      card('Most used apps', rankList(apps.slice(0, 7).map((a) => ({ name: a.app, seconds: a.seconds, icon: appIcon(a.app) })), 'No app data in this period.'))),
     el('div', { class: 'stack' }, card('Most active people', rankList(top, 'No time tracked in this period yet.'))));
 }
 
@@ -478,12 +510,12 @@ async function viewToday() {
     el('td', {}, personCell(r.p)), el('td', {}, isToday ? statusPill(r.d) : el('span', { class: 'pill', text: r.d.first ? 'Worked' : 'No time logged' })),
     el('td', { class: 'num', text: clock(r.d.first) }), el('td', { class: 'num', text: outTime(r.d, isToday) }),
     el('td', { class: 'num', text: r.d.first ? hm(r.d.active) : '-' }), el('td', { class: 'num', text: r.d.first ? hm(r.d.idle) : '-' }),
-    el('td', { class: 'num', text: pct(r.d.active, r.d.idle) }), el('td', { text: topBy[r.p.id] || '-' }),
+    el('td', { class: 'num', text: pct(r.d.active, r.d.idle) }), el('td', { text: topBy[r.p.id] ? appIcon(topBy[r.p.id]) + '  ' + topBy[r.p.id] : '-' }),
     el('td', {}, r.shot && urls[r.shot.path] ? el('img', { class: 'thumb', src: urls[r.shot.path], loading: 'lazy', alt: 'Latest screenshot', title: 'Taken ' + clock(r.shot.taken_at),
       onclick: (e) => { e.stopPropagation(); lightbox([{ ...r.shot, url: urls[r.shot.path], who: r.p.full_name }], 0); } }) : el('span', { class: 'muted', text: '-' }))));
   return el('div', {},
     head(isToday ? 'Real-time' : from.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }), isToday ? 'Updates every minute' : null, dateInput(ui.day, (v) => { ui.day = v; render(); }), el('button', { class: 'btn ghost', text: 'Refresh', onclick: () => render() })),
-    el('div', { class: 'kpis' }, kpi(isToday ? 'Working now' : 'People who worked', (isToday ? rows.filter((r) => r.d.online).length : worked.length) + ' of ' + staff.length), kpi('Total active time', hm(tot.a)), kpi('Total idle time', hm(tot.i)), kpi('Activity', pct(tot.a, tot.i))),
+    el('div', { class: 'kpis' }, kpi(isToday ? 'Working now' : 'People who worked', (isToday ? rows.filter((r) => r.d.online).length : worked.length) + ' of ' + staff.length, null, '🟢'), kpi('Total active time', hm(tot.a), null, '✅'), kpi('Total idle time', hm(tot.i), null, '☕'), kpi('Activity', pct(tot.a, tot.i), null, '⚡')),
     card(null, staff.length ? el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Employee' }), el('th', { text: 'Status' }),
       ...['Clock in', 'Clock out', 'Active', 'Idle', 'Activity'].map((t) => el('th', { class: 'num', text: t })), el('th', { text: 'Top app' }), el('th', { text: 'Latest screenshot' }))), el('tbody', {}, body)) : el('div', { class: 'empty', text: 'No employees yet. Add them in Team.' }), { flush: true }));
 }
@@ -503,16 +535,20 @@ async function viewEmployees() {
 // ---------- Employee detail ----------
 async function viewPerson() {
   const p = people.find((x) => x.id === ui.user) || me, from = dayStart(ui.day), to = addDays(from, 1), fi = from.toISOString(), ti = to.toISOString();
-  const [sessions, apps, titles, hours, shots] = await Promise.all([
+  const isToday = ui.day === dayStr(new Date()), twoWeeks = addDays(dayStart(dayStr(new Date())), -13);
+  const [sessions, apps, titles, hours, shots, recent] = await Promise.all([
     sb.from('work_sessions').select('*').eq('user_id', p.id).gte('started_at', fi).lt('started_at', ti).order('started_at').then(check),
     sb.rpc('app_usage', { p_user: p.id, p_from: fi, p_to: ti }).then(check),
     sb.rpc('title_usage', { p_user: p.id, p_from: fi, p_to: ti }).then(check),
     sb.rpc('hourly_activity', { p_user: p.id, p_from: fi, p_to: ti, p_tz: TZ }).then(check),
     fetchAll(() => sb.from('screenshots').select('taken_at,path,app,title').eq('user_id', p.id).gte('taken_at', fi).lt('taken_at', ti).order('taken_at')),
+    sb.from('work_sessions').select('started_at,active_seconds,idle_seconds').eq('user_id', p.id).gte('started_at', twoWeeks.toISOString()).order('started_at').then(check),
   ]);
   const urls = await signedUrls(shots.map((s) => s.path));
   const list = shots.filter((s) => urls[s.path]).map((s) => ({ ...s, url: urls[s.path], who: p.full_name }));
   const d = sumDay(sessions);
+
+  // activity by hour
   let chart = el('div', { class: 'empty', text: 'No activity on this day.' });
   if (hours.length) {
     const by = Object.fromEntries(hours.map((h) => [h.hour, h]));
@@ -521,15 +557,34 @@ async function viewPerson() {
       cols.push({ a, i, label: pad(h), tip: pad(h) + ':00   active ' + Math.round(a / 60) + ' min, idle ' + Math.round(i / 60) + ' min' }); }
     chart = stackedBars(cols, 3600);
   }
+  // the day as one line: blue where they were clocked in, gaps are breaks
+  let dayline = null;
+  if (sessions.length) {
+    const t0 = new Date(d.first).getTime(), t1 = Math.max(t0 + 60000, d.online ? Date.now() : new Date(d.last).getTime()), span = t1 - t0;
+    dayline = el('div', { style: 'margin-bottom:6px' }, el('div', { class: 'daylabels' }, el('span', { text: 'In ' + clock(d.first) }), el('span', { text: sessions.length > 1 ? (sessions.length - 1) + (sessions.length === 2 ? ' break' : ' breaks') : 'No breaks' }), el('span', { text: d.online ? 'Now' : 'Last seen ' + clock(d.last) })),
+      el('div', { class: 'dayline' }, sessions.map((s) => { const a = new Date(s.started_at).getTime(), b = isOnline(s) ? Date.now() : new Date(sessEnd(s)).getTime();
+        const seg = el('i', { style: 'left:' + (100 * (a - t0) / span) + '%;width:' + (100 * Math.max(0, b - a) / span) + '%' }); tipOn(seg, clock(s.started_at) + ' to ' + (isOnline(s) ? 'now' : clock(sessEnd(s)))); return seg; })));
+  }
+  // last 14 days and the current streak of working days
+  const byDay = {}; for (const s of recent) { const k = dayStr(new Date(s.started_at)); (byDay[k] = byDay[k] || { a: 0, i: 0 }); byDay[k].a += s.active_seconds; byDay[k].i += s.idle_seconds; }
+  const cols14 = []; for (let n = 0; n < 14; n++) { const dt = addDays(twoWeeks, n), v = byDay[dayStr(dt)] || { a: 0, i: 0 };
+    cols14.push({ a: v.a, i: v.i, label: dt.toLocaleDateString([], { weekday: 'narrow' }), tip: dt.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ':  active ' + hm(v.a) + ', idle ' + hm(v.i) }); }
+  let streak = 0; for (let n = 0; n < 14; n++) { const k = dayStr(addDays(new Date(), -n)); if (byDay[k]) streak++; else if (n > 0) break; }
+  const total14 = Object.values(byDay).reduce((a, v) => a + v.a, 0), days14 = Object.keys(byDay).length;
+  const share = (d.active + d.idle) > 0 ? Math.round(100 * d.active / (d.active + d.idle)) : 0;
+  const ring = el('div', { class: 'ring', style: 'background:conic-gradient(var(--active) ' + share + '%, var(--sunk) 0)', title: 'Active share of tracked time' }, el('div', {}, el('div', {}, el('b', { text: (d.active + d.idle) > 0 ? share + '%' : '-' }), el('small', { text: 'activity' }))));
   const titleTable = titles.length ? el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Window or page' }), el('th', { text: 'App' }), el('th', { class: 'num', text: 'Time' }))),
-    el('tbody', {}, titles.slice(0, 40).map((t) => el('tr', {}, el('td', {}, el('div', { class: 'title', text: t.title || '(no title)', title: t.title })), el('td', { class: 'muted', text: t.app }), el('td', { class: 'num', text: hm(t.seconds) }))))) : el('div', { class: 'empty', text: 'No window data.' });
+    el('tbody', {}, titles.slice(0, 40).map((t) => el('tr', {}, el('td', {}, el('div', { class: 'title', text: t.title || '(no title)', title: t.title })), el('td', { class: 'muted', text: appIcon(t.app) + '  ' + t.app }), el('td', { class: 'num', text: hm(t.seconds) }))))) : el('div', { class: 'empty', text: 'No window data.' });
   const picker = me.role !== 'employee' ? el('select', { 'aria-label': 'Employee', onchange: (e) => { ui.user = e.target.value; render(); } }, people.map((x) => el('option', { value: x.id, text: x.full_name + (x.active ? '' : ' (off)'), selected: x.id === p.id }))) : null;
   return el('div', {},
-    head(p.full_name, from.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), picker,
+    head(me.role === 'employee' ? 'My activity' : 'Employee detail', from.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), picker,
       el('button', { class: 'btn ghost', text: '‹', title: 'Previous day', onclick: () => { ui.day = dayStr(addDays(from, -1)); render(); } }), dateInput(ui.day, (v) => { ui.day = v; render(); }),
       el('button', { class: 'btn ghost', text: '›', title: 'Next day', disabled: ui.day >= dayStr(new Date()), onclick: () => { ui.day = dayStr(addDays(from, 1)); render(); } })),
-    el('div', { class: 'kpis' }, kpi('Clock in', clock(d.first)), kpi('Clock out', d.online ? 'Working' : outTime(d, ui.day === dayStr(new Date()))), kpi('Active time', hm(d.active)), kpi('Idle time', hm(d.idle)), kpi('Activity', pct(d.active, d.idle))),
-    el('div', { class: 'grid2' }, card('Activity by hour', chart, { right: legend('Minutes per hour') }), card('Apps used', rankList(apps.slice(0, 9).map((a) => ({ name: a.app, seconds: a.seconds })), 'No app data.'))),
+    el('div', { class: 'card hero' }, avatar(p, 'lg'), el('div', { class: 'who2' }, el('b', { text: p.full_name }), el('span', { text: (ROLE[p.role] || 'Employee') + '  ·  ' + p.email }),
+      el('div', { class: 'tags' }, isToday ? statusPill(d) : null, streak > 1 ? el('span', { class: 'pill', text: '🔥 ' + streak + '-day streak' }) : null, days14 ? el('span', { class: 'pill', text: '📅 ' + hm(total14) + ' active in 14 days' }) : null)), ring),
+    el('div', { class: 'kpis' }, kpi('Clock in', clock(d.first), null, '🚪'), kpi('Clock out', d.online ? 'Working' : outTime(d, isToday), null, '🏁'), kpi('Active time', hm(d.active), null, '✅'), kpi('Idle time', hm(d.idle), null, '☕'), kpi('Screenshots', String(list.length), null, '📸')),
+    el('div', { class: 'grid2' }, card('Activity by hour', el('div', {}, dayline, chart), { right: legend('Minutes per hour') }), card('Apps used', rankList(apps.slice(0, 9).map((a) => ({ name: a.app, seconds: a.seconds, icon: appIcon(a.app) })), 'No app data.'))),
+    el('div', { class: 'stack' }, card('Last 14 days', days14 ? stackedBars(cols14, Math.max(3600, ...cols14.map((c) => c.a + c.i))) : el('div', { class: 'empty', text: 'No time tracked in the last 14 days.' }), { right: legend(days14 ? 'Worked ' + days14 + ' of 14 days' : null) })),
     el('div', { class: 'stack' }, card('Screenshots', list.length ? shotGrid(list, false) : el('div', { class: 'empty', text: 'No screenshots on this day.' }), { right: el('span', { class: 'muted', text: list.length + ' captured' }) })),
     card('Windows and pages', titleTable, { flush: true }));
 }
@@ -549,13 +604,17 @@ async function viewShots() {
 
 // ---------- Reports ----------
 async function viewReports() {
-  const from = dayStart(ui.from), to = addDays(dayStart(ui.to), 1);
+  const from = dayStart(ui.from), to = addDays(dayStart(ui.to), 1), nDays = Math.round((to - from) / 864e5);
   const sessions = await fetchAll(() => sb.from('work_sessions').select('*').gte('started_at', from.toISOString()).lt('started_at', to.toISOString()).order('started_at'));
-  const name = Object.fromEntries(people.map((p) => [p.id, p.full_name]));
+  const byId = Object.fromEntries(people.map((p) => [p.id, p])), nameOf = (id) => (byId[id] ? byId[id].full_name : 'Unknown');
   const groups = {}; for (const s of sessions) { const k = s.user_id + '|' + dayStr(new Date(s.started_at)); (groups[k] = groups[k] || []).push(s); }
-  const daily = Object.entries(groups).map(([k, list]) => { const [uid, day] = k.split('|'); return { uid, day, name: name[uid] || 'Unknown', ...sumDay(list) }; }).sort((a, b) => b.day.localeCompare(a.day) || a.name.localeCompare(b.name));
-  const per = {}; for (const r of daily) { const o = per[r.uid] = per[r.uid] || { name: r.name, days: 0, active: 0, idle: 0 }; o.days++; o.active += r.active; o.idle += r.idle; }
+  const daily = Object.entries(groups).map(([k, list]) => { const [uid, day] = k.split('|'); return { uid, day, name: nameOf(uid), ...sumDay(list) }; }).sort((a, b) => b.day.localeCompare(a.day) || a.name.localeCompare(b.name));
+  const per = {}, dayTot = {}, cell = {};
+  for (const r of daily) { const o = per[r.uid] = per[r.uid] || { uid: r.uid, name: r.name, days: 0, active: 0, idle: 0 }; o.days++; o.active += r.active; o.idle += r.idle;
+    (dayTot[r.day] = dayTot[r.day] || { a: 0, i: 0 }); dayTot[r.day].a += r.active; dayTot[r.day].i += r.idle; cell[r.uid + '|' + r.day] = r; }
   const summary = Object.values(per).sort((a, b) => b.active - a.active);
+  const A = summary.reduce((a, r) => a + r.active, 0), I = summary.reduce((a, r) => a + r.idle, 0);
+  const best = Object.entries(dayTot).sort((a, b) => b[1].a - a[1].a)[0];
   const csv = () => {
     const q = (v) => '"' + String(v).replace(/"/g, '""') + '"', hrs = (s) => (s / 3600).toFixed(2);
     const lines = [['Date', 'Employee', 'Clock in', 'Clock out', 'Active hours', 'Idle hours', 'Activity'].join(',')].concat(daily.map((r) => [r.day, q(r.name), clock(r.first), clock(r.last), hrs(r.active), hrs(r.idle), pct(r.active, r.idle)].join(',')));
@@ -563,13 +622,43 @@ async function viewReports() {
     document.body.append(a); a.click(); a.remove();
   };
   const set = (k) => (v) => { ui[k] = v; if (ui.from > ui.to) ui[k === 'from' ? 'to' : 'from'] = v; render(); };
+  const quick = (label, n) => el('button', { class: nDays === n && ui.to === dayStr(new Date()) ? 'on' : '', text: label, onclick: () => { ui.to = dayStr(new Date()); ui.from = dayStr(addDays(new Date(), -(n - 1))); render(); } });
   const none = () => el('div', { class: 'empty', text: 'No time logged in this range.' });
-  return el('div', {}, head('Reports', null, dateInput(ui.from, set('from')), el('span', { class: 'muted', text: 'to' }), dateInput(ui.to, set('to')), el('button', { class: 'btn', text: 'Download CSV', disabled: !daily.length, onclick: csv })),
-    el('div', { class: 'stack' }, card('Totals per employee', summary.length ? el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Employee' }), ...['Days worked', 'Active', 'Idle', 'Average per day', 'Activity'].map((t) => el('th', { class: 'num', text: t })))),
-      el('tbody', {}, summary.map((r) => el('tr', {}, el('td', { text: r.name }), el('td', { class: 'num', text: r.days }), el('td', { class: 'num', text: hm(r.active) }), el('td', { class: 'num', text: hm(r.idle) }), el('td', { class: 'num', text: hm(r.active / r.days) }), el('td', { class: 'num', text: pct(r.active, r.idle) }))))) : none(), { flush: true })),
-    card('Daily attendance', daily.length ? el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Date' }), el('th', { text: 'Employee' }), ...['Clock in', 'Clock out', 'Active', 'Idle', 'Activity'].map((t) => el('th', { class: 'num', text: t })))),
-      el('tbody', {}, daily.map((r) => el('tr', { class: 'click', onclick: () => { ui.user = r.uid; ui.day = r.day; go('person'); } }, el('td', { text: dayStart(r.day).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) }), el('td', { text: r.name }),
-        el('td', { class: 'num', text: clock(r.first) }), el('td', { class: 'num', text: r.online ? 'Now' : clock(r.last) }), el('td', { class: 'num', text: hm(r.active) }), el('td', { class: 'num', text: hm(r.idle) }), el('td', { class: 'num', text: pct(r.active, r.idle) }))))) : none(), { flush: true }));
+  const header = head('Reports', from.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' to ' + dayStart(ui.to).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }),
+    el('div', { class: 'seg' }, quick('7 days', 7), quick('14 days', 14), quick('30 days', 30)), dateInput(ui.from, set('from')), el('span', { class: 'muted', text: 'to' }), dateInput(ui.to, set('to')), el('button', { class: 'btn', text: 'Download CSV', disabled: !daily.length, onclick: csv }));
+  if (!daily.length) return el('div', {}, header, card(null, none()));
+
+  // team hours per day
+  const days = []; for (let n = 0; n < Math.min(nDays, 62); n++) days.push(addDays(from, n));
+  const step = days.length > 16 ? Math.ceil(days.length / 10) : 1;
+  const cols = days.map((dt, n) => { const v = dayTot[dayStr(dt)] || { a: 0, i: 0 }; return { a: v.a, i: v.i, label: n % step === 0 ? dt.toLocaleDateString([], { day: 'numeric', month: 'short' }) : '', tip: dt.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ':  active ' + hm(v.a) + ', idle ' + hm(v.i) }; });
+  // leaderboard: one bar per person, blue active plus orange idle
+  const maxT = Math.max(1, ...summary.map((r) => r.active + r.idle)), medals = ['🥇', '🥈', '🥉'];
+  const board = el('div', {}, summary.map((r, n) => { const row = el('div', { class: 'lead' },
+      el('div', { class: 'medal' + (n < 3 ? ' top' : ''), text: n < 3 ? medals[n] : String(n + 1) }),
+      el('div', { class: 'person' }, avatar(byId[r.uid] || { id: r.uid }), el('div', { style: 'min-width:0' }, el('b', { text: r.name }), el('span', { text: r.days + (r.days === 1 ? ' day' : ' days') + '  ·  ' + hm(r.active / r.days) + ' a day' }))),
+      el('div', { class: 'track' }, el('i', { style: 'width:' + (100 * r.active / maxT) + '%' }), r.idle > 0 ? el('i', { style: 'width:' + (100 * r.idle / maxT) + '%' }) : null),
+      el('div', { class: 'v', text: hm(r.active) }), el('div', { class: 'v m', text: pct(r.active, r.idle) }));
+    tipOn(row.children[2], r.name + ':  active ' + hm(r.active) + ', idle ' + hm(r.idle)); return row; }));
+  // attendance map: one square per person per day, darker means more active hours
+  let heat = null;
+  if (days.length <= 31) {
+    heat = el('div', { class: 'heat', style: 'grid-template-columns:max-content repeat(' + days.length + ', minmax(18px, 1fr))' },
+      el('div'), days.map((dt) => el('div', { class: 'hd', text: dt.getDate() })),
+      summary.flatMap((r) => [el('div', { class: 'hn' }, avatar(byId[r.uid] || { id: r.uid }, 'sm'), r.name), ...days.map((dt) => { const k = dayStr(dt), c = cell[r.uid + '|' + k];
+        const sq = el('div', { class: 'hc', style: c ? heatColor(c.active) : '', role: 'button', 'aria-label': r.name + ' ' + k, onclick: () => { ui.user = r.uid; ui.day = k; go('person'); } });
+        tipOn(sq, r.name + ', ' + dt.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ':  ' + (c ? hm(c.active) + ' active, in ' + clock(c.first) : 'no time logged')); return sq; })]));
+  }
+  const scale = el('div', { class: 'scale' }, '0h', [0, 2, 4, 6, 8].map((h) => el('i', { style: h ? heatColor(h * 3600) : 'background:var(--sunk)' })), '8h+');
+  return el('div', {}, header,
+    el('div', { class: 'kpis' }, kpi('Total active time', hm(A), null, '✅'), kpi('Average per person per day', hm(A / daily.length), null, '⏱️'), kpi('Activity', pct(A, I), 'Active share of tracked time', '⚡'),
+      kpi('People tracked', String(summary.length), null, '👥'), kpi('Busiest day', best ? dayStart(best[0]).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : '-', best ? hm(best[1].a) + ' active' : null, '🏆')),
+    el('div', { class: 'stack' }, card('Team hours by day', stackedBars(cols, Math.max(3600, ...cols.map((c) => c.a + c.i))), { right: legend() })),
+    el('div', { class: 'stack' }, card('Leaderboard', board, { right: legend('Hours, then activity') })),
+    heat ? el('div', { class: 'stack' }, card('Attendance map', el('div', { class: 'scroll' }, heat), { right: scale })) : null,
+    card('Daily attendance', el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Date' }), el('th', { text: 'Employee' }), ...['Clock in', 'Clock out', 'Active', 'Idle', 'Activity'].map((t) => el('th', { class: 'num', text: t })))),
+      el('tbody', {}, daily.map((r) => el('tr', { class: 'click', onclick: () => { ui.user = r.uid; ui.day = r.day; go('person'); } }, el('td', { text: dayStart(r.day).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) }), el('td', {}, el('div', { class: 'person' }, avatar(byId[r.uid] || { id: r.uid }, 'sm'), r.name)),
+        el('td', { class: 'num', text: clock(r.first) }), el('td', { class: 'num', text: r.online ? 'Now' : clock(r.last) }), el('td', { class: 'num', text: hm(r.active) }), el('td', { class: 'num', text: hm(r.idle) }), el('td', { class: 'num', text: pct(r.active, r.idle) }))))), { flush: true }));
 }
 
 // ---------- Team ----------
