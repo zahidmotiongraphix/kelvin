@@ -252,3 +252,39 @@ insert into storage.buckets (id, name, public) values ('releases', 'releases', t
 
 -- 11. Why a work session ended: 'pause', 'clock_out' or 'auto' (stopped after long idle)
 alter table public.work_sessions add column if not exists end_reason text;
+
+-- 12. HR role: sees the whole team and can add or switch off employees, but cannot change settings or admins
+alter table public.invites  drop constraint if exists invites_role_check;
+alter table public.invites  add  constraint invites_role_check  check (role in ('admin','hr','employee'));
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add  constraint profiles_role_check check (role in ('admin','hr','employee'));
+
+create or replace function public.can_view_all() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role in ('admin','hr') and active);
+$$;
+grant execute on function public.can_view_all() to authenticated;
+
+drop policy if exists profiles_read on public.profiles;
+create policy profiles_read on public.profiles for select to authenticated using (id = auth.uid() or public.can_view_all());
+drop policy if exists profiles_hr_update on public.profiles;
+create policy profiles_hr_update on public.profiles for update to authenticated
+  using (public.can_view_all() and role = 'employee') with check (role = 'employee');
+drop policy if exists sessions_read on public.work_sessions;
+create policy sessions_read on public.work_sessions for select to authenticated using (user_id = auth.uid() or public.can_view_all());
+drop policy if exists activity_read on public.activity;
+create policy activity_read on public.activity for select to authenticated using (user_id = auth.uid() or public.can_view_all());
+drop policy if exists shots_read on public.screenshots;
+create policy shots_read on public.screenshots for select to authenticated using (user_id = auth.uid() or public.can_view_all());
+drop policy if exists shots_files_read on storage.objects;
+create policy shots_files_read on storage.objects for select to authenticated
+  using (bucket_id = 'screenshots' and ((storage.foldername(name))[1] = auth.uid()::text or public.can_view_all()));
+drop policy if exists invites_hr_read on public.invites;
+create policy invites_hr_read on public.invites for select to authenticated using (public.can_view_all());
+drop policy if exists invites_hr_insert on public.invites;
+create policy invites_hr_insert on public.invites for insert to authenticated with check (public.can_view_all() and role = 'employee');
+drop policy if exists invites_hr_update on public.invites;
+create policy invites_hr_update on public.invites for update to authenticated
+  using (public.can_view_all() and role = 'employee') with check (role = 'employee');
+drop policy if exists invites_hr_delete on public.invites;
+create policy invites_hr_delete on public.invites for delete to authenticated using (public.can_view_all() and role = 'employee');

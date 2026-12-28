@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kelvin</title>
+<link rel="icon" href="icon.png">
+<meta name="robots" content="noindex">
 <script>
 // Workspace connection. Leave as is.
 window.MG_CONFIG = { url: "https://xnzrtjwbtufxfymlmcgs.supabase.co", key: "sb_publishable_4T2qCsRiubq_9vNdKs7mUw_hyqRawXt" };
@@ -200,6 +202,7 @@ const pct = (a, i) => (a + i) > 0 ? Math.round(100 * a / (a + i)) + '%' : '-';
 const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const ONLINE_MS = 3 * 60000;
+const ROLE = { admin: 'Admin', hr: 'HR', employee: 'Employee' };
 
 let sb = null, me = null, people = [], tab = 'home', refreshTimer = null, createMode = false;
 const ui = { day: dayStr(new Date()), user: null, range: 7, shotUser: '', from: dayStr(addDays(new Date(), -6)), to: dayStr(new Date()) };
@@ -210,6 +213,7 @@ function niceErr(e) {
   if (/EMAIL_NOT_INVITED|Database error saving new user/i.test(m)) return 'This email is not on the team list.';
   if (/Invalid login credentials/i.test(m)) return 'Wrong email or password.';
   if (/already registered/i.test(m)) return 'This email already has a password. Use Log in.';
+  if (/row-level security|permission denied/i.test(m)) return 'Your role is not allowed to do this.';
   if (/Failed to fetch|NetworkError/i.test(m)) return 'Could not reach the server. Check the internet connection.';
   return m;
 }
@@ -285,18 +289,18 @@ async function enter() {
     me = rows[0];
   } catch (e) { await sb.auth.signOut(); showAuth('login'); return msg(niceErr(e), 'err'); }
   $('auth').classList.add('hide'); $('app').classList.remove('hide');
-  $('who').textContent = me.full_name; $('who-role').textContent = me.role === 'admin' ? 'Admin' : 'Employee'; $('me-av').textContent = initials(me.full_name);
+  $('who').textContent = me.full_name; $('who-role').textContent = ROLE[me.role] || 'Employee'; $('me-av').textContent = initials(me.full_name);
   await loadPeople();
-  const admin = me.role === 'admin';
+  const isAdmin = me.role === 'admin', admin = isAdmin || me.role === 'hr'; // HR sees the whole team but not Settings
   const groups = admin
     ? [['', [['home', 'Home', 'home'], ['today', 'Real-time', 'live']]], ['People', [['employees', 'Employees', 'people'], ['person', 'Employee detail', 'person']]],
-       ['Insights', [['shots', 'Screenshots', 'shots'], ['reports', 'Reports', 'reports']]], ['Workspace', [['team', 'Team', 'team'], ['settings', 'Settings', 'settings']]]]
+       ['Insights', [['shots', 'Screenshots', 'shots'], ['reports', 'Reports', 'reports']]], ['Workspace', isAdmin ? [['team', 'Team', 'team'], ['settings', 'Settings', 'settings']] : [['team', 'Team', 'team']]]]
     : [['', [['person', 'My activity', 'person']]]];
   $('nav').replaceChildren(...groups.flatMap(([g, items]) => [g ? el('div', { class: 'group', text: g }) : null,
     ...items.map(([id, name, ic]) => el('button', { class: 'nav', 'data-tab': id, onclick: () => go(id) }, icon(ic), name))]).filter(Boolean));
-  ui.user = admin ? (people.find((p) => p.role !== 'admin') || me).id : me.id;
+  ui.user = admin ? (people.find((p) => p.role === 'employee') || me).id : me.id;
   go(admin ? 'home' : 'person');
-  if (admin) cleanup(false).catch(() => {});
+  if (isAdmin) cleanup(false).catch(() => {});
 }
 async function loadPeople() { people = check(await sb.from('profiles').select('*').order('full_name')); }
 function go(id) {
@@ -477,7 +481,7 @@ async function viewPerson() {
   }
   const titleTable = titles.length ? el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Window or page' }), el('th', { text: 'App' }), el('th', { class: 'num', text: 'Time' }))),
     el('tbody', {}, titles.slice(0, 40).map((t) => el('tr', {}, el('td', {}, el('div', { class: 'title', text: t.title || '(no title)', title: t.title })), el('td', { class: 'muted', text: t.app }), el('td', { class: 'num', text: hm(t.seconds) }))))) : el('div', { class: 'empty', text: 'No window data.' });
-  const picker = me.role === 'admin' ? el('select', { 'aria-label': 'Employee', onchange: (e) => { ui.user = e.target.value; render(); } }, people.map((x) => el('option', { value: x.id, text: x.full_name + (x.active ? '' : ' (off)'), selected: x.id === p.id }))) : null;
+  const picker = me.role !== 'employee' ? el('select', { 'aria-label': 'Employee', onchange: (e) => { ui.user = e.target.value; render(); } }, people.map((x) => el('option', { value: x.id, text: x.full_name + (x.active ? '' : ' (off)'), selected: x.id === p.id }))) : null;
   return el('div', {},
     head(p.full_name, from.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), picker,
       el('button', { class: 'btn ghost', text: '‹', title: 'Previous day', onclick: () => { ui.day = dayStr(addDays(from, -1)); render(); } }), dateInput(ui.day, (v) => { ui.day = v; render(); }),
@@ -533,7 +537,8 @@ async function viewTeam() {
   const joined = new Set(people.map((p) => p.email.toLowerCase())), pending = invites.filter((i) => !joined.has(i.email.toLowerCase()));
   const note = el('div', { class: 'msg' });
   const nameIn = el('input', { id: 't-name', placeholder: 'Full name', 'aria-label': 'Full name' }), emailIn = el('input', { id: 't-email', type: 'email', placeholder: 'Work email', 'aria-label': 'Work email' });
-  const roleIn = el('select', { id: 't-role', 'aria-label': 'Role' }, el('option', { value: 'employee', text: 'Employee' }), el('option', { value: 'admin', text: 'Admin' }));
+  const isAdmin = me.role === 'admin';
+  const roleIn = el('select', { id: 't-role', 'aria-label': 'Role' }, el('option', { value: 'employee', text: 'Employee' }), isAdmin && el('option', { value: 'hr', text: 'HR (sees everyone, no settings)' }), isAdmin && el('option', { value: 'admin', text: 'Admin' }));
   const add = async () => {
     const full_name = nameIn.value.trim(), email = emailIn.value.trim().toLowerCase();
     if (!full_name || !/^\S+@\S+\.\S+$/.test(email)) { note.className = 'msg err'; note.textContent = 'Enter a name and a valid email.'; return; }
@@ -545,11 +550,11 @@ async function viewTeam() {
   return el('div', {}, head('Team'),
     el('div', { class: 'stack' }, card('Add an employee', el('div', {}, el('div', { class: 'form' }, nameIn, emailIn, roleIn, el('button', { class: 'btn', text: 'Add', onclick: add })), note,
       el('div', { class: 'help', text: 'Then send them the Kelvin app. They open it, click "Create your account", and use this same email. Only emails on this list can create an account.' })))),
-    pending.length ? el('div', { class: 'stack' }, card('Added, not joined yet', el('table', {}, el('tbody', {}, pending.map((i) => el('tr', {}, el('td', { text: i.full_name }), el('td', { class: 'muted', text: i.email }), el('td', { text: i.role }),
-      el('td', { class: 'num' }, el('button', { class: 'btn danger sm', text: 'Remove', onclick: async () => { check(await sb.from('invites').delete().eq('email', i.email)); render(); } })))))), { flush: true })) : null,
+    pending.length ? el('div', { class: 'stack' }, card('Added, not joined yet', el('table', {}, el('tbody', {}, pending.map((i) => el('tr', {}, el('td', { text: i.full_name }), el('td', { class: 'muted', text: i.email }), el('td', { text: ROLE[i.role] || i.role }),
+      el('td', { class: 'num' }, (isAdmin || i.role === 'employee') ? el('button', { class: 'btn danger sm', text: 'Remove', onclick: async () => { check(await sb.from('invites').delete().eq('email', i.email)); render(); } }) : ''))))), { flush: true })) : null,
     card('Team members', el('table', {}, el('thead', {}, el('tr', {}, ...['Name', 'Role', 'Tracking'].map((t) => el('th', { text: t })), el('th', {}))),
-      el('tbody', {}, people.map((p) => el('tr', {}, el('td', {}, personCell(p)), el('td', { text: p.role === 'admin' ? 'Admin' : 'Employee' }), el('td', {}, el('span', { class: 'pill' + (p.active ? ' on' : '') }, el('i'), p.active ? 'On' : 'Off')),
-        el('td', { class: 'num' }, p.id === me.id ? '' : el('button', { class: 'btn ghost sm', text: p.active ? 'Turn off' : 'Turn on', onclick: () => toggle(p) })))))), { flush: true }));
+      el('tbody', {}, people.map((p) => el('tr', {}, el('td', {}, personCell(p)), el('td', {}, (isAdmin && p.id !== me.id) ? el('select', { 'aria-label': 'Role of ' + p.full_name, onchange: async (e) => { const res = await sb.from('profiles').update({ role: e.target.value }).eq('id', p.id); if (res.error) { note.className = 'msg err'; note.textContent = niceErr(res.error); } render(); } }, ['employee', 'hr', 'admin'].map((r) => el('option', { value: r, text: ROLE[r], selected: p.role === r }))) : (ROLE[p.role] || p.role)), el('td', {}, el('span', { class: 'pill' + (p.active ? ' on' : '') }, el('i'), p.active ? 'On' : 'Off')),
+        el('td', { class: 'num' }, (p.id === me.id || (!isAdmin && p.role !== 'employee')) ? '' : el('button', { class: 'btn ghost sm', text: p.active ? 'Turn off' : 'Turn on', onclick: () => toggle(p) })))))), { flush: true }));
 }
 
 // ---------- Settings ----------
